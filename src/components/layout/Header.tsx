@@ -32,7 +32,7 @@ const viewTitles: Record<string, { title: string; subtitle: string }> = {
   waste: { title: 'Smart Waste Management', subtitle: 'Ultrasonic bin level monitoring & AI waste classification model.' },
   maintenance: { title: 'AI Predictive Maintenance Engine', subtitle: 'Vibration & thermal diagnostic predictive failure forecasting.' },
   analytics: { title: 'Analytics & Multi-Module Reports', subtitle: 'Historical trends, comparative analytics, and PDF/CSV report exports.' },
-  'ai-assistant': { title: 'JARVIS AI Building Assistant', subtitle: 'Interactive natural language interface connected to building telemetry.' },
+  'ai-assistant': { title: 'ORION AI Building Assistant', subtitle: 'Interactive natural language interface connected to building telemetry.' },
   settings: { title: 'System Settings & Data Sources', subtitle: 'Dataset citations, sensor configurations, and API connections.' },
   about: { title: 'About Engineering Project', subtitle: 'Architecture diagram, project objectives, and evaluation details.' },
 };
@@ -49,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const currentInfo = viewTitles[activeView] || { title: 'JARVIS Dashboard', subtitle: 'Building Digital Twin Platform' };
+  const currentInfo = viewTitles[activeView] || { title: 'ORION Dashboard', subtitle: 'Building Digital Twin Platform' };
 
   useEffect(() => {
     const timer = setInterval(() => {

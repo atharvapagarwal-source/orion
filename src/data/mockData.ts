@@ -16,7 +16,7 @@ import type {
 
 export const mockBuildingData: Building = {
   id: 'bldg-001',
-  name: 'JARVIS Apex Smart Tower',
+  name: 'ORION Apex Smart Tower',
   healthScore: 92,
   healthStatus: 'Excellent',
   floors: [

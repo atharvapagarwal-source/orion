@@ -3,7 +3,7 @@ import type { UserRole, NotificationItem } from './types';
 import { mockNotifications } from './data/mockData';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
-import { JarvisBot } from './components/common/JarvisBot';
+import { OrionBot } from './components/common/OrionBot';
 
 import { LoginView } from './views/LoginView';
 import { DashboardView } from './views/DashboardView';
@@ -75,9 +75,9 @@ export function App() {
       case 'ai-assistant':
         return (
           <div className="glass-panel p-8 rounded-2xl border border-slate-800 text-center space-y-4">
-            <h2 className="text-xl font-bold font-display text-white">JARVIS AI Assistant Portal</h2>
+            <h2 className="text-xl font-bold font-display text-white">ORION AI Assistant Portal</h2>
             <p className="text-xs text-slate-400 max-w-lg mx-auto">
-              Click the floating <strong className="text-cyan-400">"JARVIS AI"</strong> button in the bottom-right corner to open the interactive copilot window.
+              Click the floating <strong className="text-cyan-400">"ORION AI"</strong> button in the bottom-right corner to open the interactive copilot window.
             </p>
           </div>
         );
@@ -117,8 +117,8 @@ export function App() {
         </main>
       </div>
 
-      {/* Floating JARVIS AI Assistant Widget */}
-      <JarvisBot />
+      {/* Floating ORION AI Assistant Widget */}
+      <OrionBot />
     </div>
   );
 }

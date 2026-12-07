@@ -7,7 +7,7 @@ interface LoginViewProps {
 }
 
 export const LoginView: React.FC<LoginViewProps> = ({ onLogin }) => {
-  const [email, setEmail] = useState('admin@jarvis.smartbuilding.edu');
+  const [email, setEmail] = useState('admin@orion.smartbuilding.edu');
   const [password, setPassword] = useState('••••••••••••');
   const [role, setRole] = useState<UserRole>('Administrator');
   const [rememberMe, setRememberMe] = useState(true);
@@ -40,7 +40,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin }) => {
             <Box className="w-9 h-9 text-white" />
           </div>
           <h1 className="text-3xl font-extrabold font-display tracking-wider bg-gradient-to-r from-white via-cyan-100 to-cyan-400 bg-clip-text text-transparent">
-            JARVIS
+            ORION
           </h1>
           <p className="text-xs font-semibold text-cyan-400 tracking-widest uppercase mt-1">
             AI-Driven Building Digital Twin

@@ -32,7 +32,7 @@ export const AnalyticsView: React.FC = () => {
   const handleTriggerExport = (type: 'CSV' | 'PDF') => {
     setExportedStatus(`Generating ${type} report for ${activeModule.toUpperCase()} (${dateRange})...`);
     setTimeout(() => {
-      setExportedStatus(`✓ Report successfully compiled! File JARVIS_${activeModule}_${dateRange}.${type.toLowerCase()} saved.`);
+      setExportedStatus(`✓ Report successfully compiled! File ORION_${activeModule}_${dateRange}.${type.toLowerCase()} saved.`);
     }, 1200);
   };
 
@@ -41,7 +41,7 @@ export const AnalyticsView: React.FC = () => {
       {/* Analytics Header Controls */}
       <div className="glass-panel p-6 rounded-2xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold font-display text-white">JARVIS Cross-Modular Analytics Engine</h2>
+          <h2 className="text-xl font-bold font-display text-white">ORION Cross-Modular Analytics Engine</h2>
           <p className="text-xs text-slate-400 mt-0.5">
             Aggregated time-series data analysis and downloadable compliance reports.
           </p>

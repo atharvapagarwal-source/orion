@@ -179,7 +179,7 @@ export const DigitalTwinView: React.FC = () => {
             <Layers className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white">JARVIS Multi-Floor 3D Mesh Engine</h2>
+            <h2 className="text-base font-bold text-white">ORION Multi-Floor 3D Mesh Engine</h2>
             <p className="text-xs text-slate-400">
               Interactive 3D Three.js Digital Twin of physical building structure with floor isolation raycasting.
             </p>

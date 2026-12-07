@@ -83,7 +83,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <div>
               <h1 className="font-display font-bold text-lg tracking-wider text-white flex items-center gap-1.5">
-                JARVIS
+                ORION
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-sans font-semibold border border-cyan-500/30">
                   AI v2.4
                 </span>

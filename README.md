@@ -1,8 +1,8 @@
-# JARVIS — AI-Driven Building Digital Twin
+# ORION — AI-Driven Building Digital Twin
 
 An AI-powered **Digital Twin** platform for intelligent building management, real-time telemetry monitoring, and predictive maintenance (Second-Year Engineering EDI Project).
 
-JARVIS centralizes security, energy, emergency response, workforce attendance, smart parking, complaint triage, waste management, and equipment health diagnostics into a unified dark-mode command center.
+ORION centralizes security, energy, emergency response, workforce attendance, smart parking, complaint triage, waste management, and equipment health diagnostics into a unified dark-mode command center.
 
 ---
 
@@ -19,7 +19,7 @@ JARVIS centralizes security, energy, emergency response, workforce attendance, s
 - **Complaints Management (`ComplaintsView`)** — Resident/facility issue tracker with interactive AI complaint categorization and priority scoring.
 - **Waste Management (`WasteView`)** — Waste composition breakdown, bin capacity tracking, and sample waste-sorting classification.
 - **Analytics & Reports (`AnalyticsView`)** — Cross-module reporting with configurable timeframes and CSV/PDF export workflows.
-- **JARVIS AI Copilot (`JarvisBot`)** — Floating conversational assistant for querying electricity usage, floor energy leaders, worker attendance, pending complaints, equipment health, and parking availability.
+- **ORION AI Copilot (`OrionBot`)** — Floating conversational assistant for querying electricity usage, floor energy leaders, worker attendance, pending complaints, equipment health, and parking availability.
 - **Role-Based Portal (`LoginView`)** — Supports `Administrator`, `Facility Manager`, `Security`, and `Resident` access profiles.
 
 ---
@@ -45,7 +45,7 @@ orion/
 ├── src/
 │   ├── assets/             # Image and SVG assets
 │   ├── components/
-│   │   ├── common/         # Badge, KPICard, Modal, JarvisBot
+│   │   ├── common/         # Badge, KPICard, Modal, OrionBot
 │   │   └── layout/         # Header, Sidebar
 │   ├── data/               # Mock telemetry datasets (mockData.ts)
 │   ├── lib/                # Supabase client configuration (supabase.ts)

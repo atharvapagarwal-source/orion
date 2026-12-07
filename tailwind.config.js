@@ -8,7 +8,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        jarvis: {
+        orion: {
           dark: '#0B0F19',
           navy: '#111827',
           card: '#1F2937',

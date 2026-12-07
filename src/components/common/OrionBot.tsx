@@ -3,18 +3,18 @@ import { Bot, X, Send, Sparkles, User } from 'lucide-react';
 import { mockBuildingData, mockComplaints, mockMaintenanceEquipment, mockWorkers } from '../../data/mockData';
 
 interface Message {
-  sender: 'user' | 'jarvis';
+  sender: 'user' | 'orion';
   text: string;
   time: string;
 }
 
-export const JarvisBot: React.FC = () => {
+export const OrionBot: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
     {
-      sender: 'jarvis',
-      text: "Greetings Admin! I am **JARVIS**, your AI Building Operations Assistant. Ask me anything about electricity, parking, CCTV, complaints, or maintenance telemetry.",
+      sender: 'orion',
+      text: "Greetings Admin! I am **ORION**, your AI Building Operations Assistant. Ask me anything about electricity, parking, CCTV, complaints, or maintenance telemetry.",
       time: 'Just now',
     },
   ]);
@@ -67,14 +67,14 @@ export const JarvisBot: React.FC = () => {
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    const jarvisText = generateAnswer(q);
-    const jarvisMsg: Message = {
-      sender: 'jarvis',
-      text: jarvisText,
+    const orionText = generateAnswer(q);
+    const orionMsg: Message = {
+      sender: 'orion',
+      text: orionText,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    setMessages((prev) => [...prev, userMsg, jarvisMsg]);
+    setMessages((prev) => [...prev, userMsg, orionMsg]);
     if (!textToSend) setInput('');
   };
 
@@ -86,7 +86,7 @@ export const JarvisBot: React.FC = () => {
         className="fixed bottom-6 right-6 z-40 flex items-center space-x-2 px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold rounded-full shadow-lg shadow-cyan-500/30 transition-all duration-200 hover:scale-105"
       >
         <Sparkles className="w-5 h-5 text-cyan-200 animate-spin" style={{ animationDuration: '4s' }} />
-        <span>JARVIS AI</span>
+        <span>ORION AI</span>
       </button>
 
       {/* Chatbot Modal Drawer */}
@@ -100,7 +100,7 @@ export const JarvisBot: React.FC = () => {
               </div>
               <div>
                 <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
-                  JARVIS AI Assistant
+                  ORION AI Assistant
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 </h4>
                 <p className="text-[11px] text-slate-400">LLM-ready Digital Twin Copilot</p>
@@ -121,7 +121,7 @@ export const JarvisBot: React.FC = () => {
                 key={idx}
                 className={`flex space-x-2 text-xs ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
               >
-                {m.sender === 'jarvis' && (
+                {m.sender === 'orion' && (
                   <div className="w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0 mt-0.5">
                     <Bot className="w-3.5 h-3.5" />
                   </div>
@@ -162,7 +162,7 @@ export const JarvisBot: React.FC = () => {
           <div className="p-3 border-t border-slate-800 bg-slate-900 flex items-center space-x-2">
             <input
               type="text"
-              placeholder="Ask JARVIS about building telemetry..."
+              placeholder="Ask ORION about building telemetry..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}

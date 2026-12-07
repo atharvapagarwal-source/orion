@@ -291,7 +291,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             </div>
 
             <h1 className="text-2xl lg:text-3xl font-bold font-display text-white">
-              JARVIS Building Control Matrix
+              ORION Building Control Matrix
             </h1>
 
             <p className="text-xs lg:text-sm text-slate-400 max-w-2xl">
