@@ -260,8 +260,8 @@ export const EnergyView: React.FC = () => {
 
       {/* Database status */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2 text-slate-400">
-          <Database className="w-4 h-4 text-cyan-400" />
+        <div className="flex items-center gap-2 text-slate-500">
+          <Database className="w-4 h-4 text-teal-600" />
           <span>Supabase Database · Building: {BUILDING_ID}</span>
           <Badge variant={error ? 'warning' : 'success'}>
             {loading ? 'Loading' : error ? 'Fetch Error' : 'Connected'}
@@ -284,90 +284,90 @@ export const EnergyView: React.FC = () => {
       {/* KPI cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
 
-        <div className="glass-panel p-4 rounded-2xl border border-amber-500/20 bg-amber-950/10">
-          <div className="flex items-center justify-between text-amber-400 mb-2">
+        <div className="glass-panel p-4 rounded-2xl border border-amber-200 bg-amber-50">
+          <div className="flex items-center justify-between text-amber-700 mb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider">
               Latest Day Usage
             </span>
             <Zap className="w-4 h-4" />
           </div>
-          <div className="text-2xl font-bold font-display text-white">
+          <div className="text-2xl font-bold font-display text-slate-900">
             {loading ? '...' : `${dailyGrid.toFixed(2)} kWh`}
           </div>
-          <span className="text-[11px] text-amber-400 font-semibold">
+          <span className="text-[11px] text-amber-700 font-semibold">
             {formattedDate}
           </span>
         </div>
 
-        <div className="glass-panel p-4 rounded-2xl border border-slate-800">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
+        <div className="glass-panel p-4 rounded-2xl border border-slate-200">
+          <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider">
               Estimated Cost
             </span>
-            <span className="text-xs font-mono text-cyan-400 font-bold">₹</span>
+            <span className="text-xs font-mono text-teal-600 font-bold">₹</span>
           </div>
-          <div className="text-2xl font-bold font-display text-white">
+          <div className="text-2xl font-bold font-display text-slate-900">
             {loading ? '...' : `₹${formatCurrency(dailyCost)}`}
           </div>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-slate-500">
             Estimated · ₹{TARIFF}/kWh
           </span>
         </div>
 
-        <div className="glass-panel p-4 rounded-2xl border border-emerald-500/20 bg-emerald-950/10">
-          <div className="flex items-center justify-between text-emerald-400 mb-2">
+        <div className="glass-panel p-4 rounded-2xl border border-emerald-200 bg-emerald-50">
+          <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider">
               Solar Generation
             </span>
             <Sun className="w-4 h-4" />
           </div>
-          <div className="text-2xl font-bold font-display text-white">
+          <div className="text-2xl font-bold font-display text-slate-900">
             {loading ? '...' : `${dailySolar.toFixed(2)} kWh`}
           </div>
-          <span className="text-[11px] text-emerald-400 font-semibold">
+          <span className="text-[11px] text-emerald-700 font-semibold">
             Peak hourly reading: {peakSolar.toFixed(2)} kWh
           </span>
         </div>
 
-        <div className="glass-panel p-4 rounded-2xl border border-emerald-500/20 bg-emerald-950/10">
-          <div className="flex items-center justify-between text-emerald-400 mb-2">
+        <div className="glass-panel p-4 rounded-2xl border border-emerald-200 bg-emerald-50">
+          <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider">
               Solar Savings
             </span>
             <TrendingUp className="w-4 h-4" />
           </div>
-          <div className="text-2xl font-bold font-display text-white">
+          <div className="text-2xl font-bold font-display text-slate-900">
             {loading ? '...' : `₹${formatCurrency(dailySavings)}`}
           </div>
-          <span className="text-[11px] text-emerald-400 font-semibold">
+          <span className="text-[11px] text-emerald-700 font-semibold">
             Estimated energy offset
           </span>
         </div>
 
-        <div className="glass-panel p-4 rounded-2xl border border-cyan-500/20 bg-cyan-950/10">
-          <div className="flex items-center justify-between text-cyan-400 mb-2">
+        <div className="glass-panel p-4 rounded-2xl border border-teal-200 bg-teal-50">
+          <div className="flex items-center justify-between text-teal-600 mb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider">
               Solar Efficiency
             </span>
             <Sparkles className="w-4 h-4" />
           </div>
-          <div className="text-2xl font-bold font-display text-white">
+          <div className="text-2xl font-bold font-display text-slate-900">
             Not Available
           </div>
-          <span className="text-[11px] text-cyan-400 font-semibold">
+          <span className="text-[11px] text-teal-600 font-semibold">
             Requires capacity and irradiance data
           </span>
         </div>
       </div>
 
       {/* Demo anomaly banner */}
-      <div className="glass-panel p-4 rounded-2xl border border-amber-500/40 bg-amber-950/30 flex items-center justify-between">
+      <div className="glass-panel p-4 rounded-2xl border border-amber-200 bg-amber-50 flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400">
+          <div className="p-2 rounded-xl bg-amber-50 text-amber-700">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-white flex items-center gap-2">
+            <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               AI Anomaly Detection
               <Badge variant="warning">DEMO</Badge>
             </h4>
@@ -381,23 +381,23 @@ export const EnergyView: React.FC = () => {
       {/* Charts and side panels */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        <div className="lg:col-span-2 glass-panel rounded-2xl p-6 border border-slate-800 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div className="lg:col-span-2 glass-panel rounded-2xl p-6 border border-slate-200 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
             <div>
-              <h3 className="text-base font-bold font-display text-white">
+              <h3 className="text-base font-bold font-display text-slate-900">
                 Power Telemetry & Energy Charts
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Historical database readings · Latest valid date: {formattedDate}
               </p>
             </div>
 
-            <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-200">
               <button
                 onClick={() => setActiveTab('hourly')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold ${activeTab === 'hourly'
-                  ? 'bg-cyan-500 text-slate-950'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-teal-600 text-white'
+                  : 'text-slate-500 hover:text-slate-900'
                   }`}
               >
                 Hourly Profile
@@ -406,8 +406,8 @@ export const EnergyView: React.FC = () => {
               <button
                 onClick={() => setActiveTab('solarVsGrid')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold ${activeTab === 'solarVsGrid'
-                  ? 'bg-cyan-500 text-slate-950'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-teal-600 text-white'
+                  : 'text-slate-500 hover:text-slate-900'
                   }`}
               >
                 Solar vs Grid
@@ -416,8 +416,8 @@ export const EnergyView: React.FC = () => {
               <button
                 onClick={() => setActiveTab('weekly')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold ${activeTab === 'weekly'
-                  ? 'bg-cyan-500 text-slate-950'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-teal-600 text-white'
+                  : 'text-slate-500 hover:text-slate-900'
                   }`}
               >
                 Weekly Trend
@@ -427,24 +427,24 @@ export const EnergyView: React.FC = () => {
 
           <div className="h-72 w-full pt-2">
             {loading ? (
-              <div className="h-full flex items-center justify-center text-sm text-slate-400">
+              <div className="h-full flex items-center justify-center text-sm text-slate-500">
                 Loading historical readings...
               </div>
             ) : readings.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-sm text-slate-400">
+              <div className="h-full flex items-center justify-center text-sm text-slate-500">
                 No chart data available.
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 {activeTab === 'weekly' ? (
                   <BarChart data={weeklyData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="day" stroke="#94a3b8" fontSize={11} />
-                    <YAxis stroke="#94a3b8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="day" stroke="#64748b" fontSize={11} />
+                    <YAxis stroke="#64748b" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0f172a',
-                        borderColor: '#334155',
+                        backgroundColor: '#ffffff',
+                        borderColor: '#e2e8f0',
                         borderRadius: '8px'
                       }}
                     />
@@ -454,13 +454,13 @@ export const EnergyView: React.FC = () => {
                   </BarChart>
                 ) : activeTab === 'solarVsGrid' ? (
                   <BarChart data={hourlyData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="time" stroke="#94a3b8" fontSize={11} />
-                    <YAxis stroke="#94a3b8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="time" stroke="#64748b" fontSize={11} />
+                    <YAxis stroke="#64748b" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0f172a',
-                        borderColor: '#334155',
+                        backgroundColor: '#ffffff',
+                        borderColor: '#e2e8f0',
                         borderRadius: '8px'
                       }}
                     />
@@ -480,13 +480,13 @@ export const EnergyView: React.FC = () => {
                         <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="time" stroke="#94a3b8" fontSize={11} />
-                    <YAxis stroke="#94a3b8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="time" stroke="#64748b" fontSize={11} />
+                    <YAxis stroke="#64748b" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0f172a',
-                        borderColor: '#334155',
+                        backgroundColor: '#ffffff',
+                        borderColor: '#e2e8f0',
                         borderRadius: '8px'
                       }}
                     />
@@ -501,40 +501,40 @@ export const EnergyView: React.FC = () => {
 
         {/* AI Forecast */}
         <div className="space-y-6">
-          <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
-            <div className="flex items-center space-x-3 pb-3 border-b border-slate-800">
-              <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400">
+          <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center space-x-3 pb-3 border-b border-slate-200">
+              <div className="p-2 rounded-xl bg-teal-50 text-teal-600">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="font-bold text-sm text-white">AI Energy Forecast Model</h4>
-                <p className="text-[11px] text-slate-400">
+                <h4 className="font-bold text-sm text-slate-900">AI Energy Forecast Model</h4>
+                <p className="text-[11px] text-slate-500">
                   Demonstration data · ML model not connected
                 </p>
               </div>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="glass-card p-3 rounded-xl border border-slate-800 flex justify-between items-center">
-                <span className="text-slate-400">Tomorrow's Predicted Usage</span>
-                <span className="font-bold font-mono text-cyan-400 text-sm">1,310 kWh</span>
+              <div className="glass-card p-3 rounded-xl border border-slate-200 flex justify-between items-center">
+                <span className="text-slate-500">Tomorrow's Predicted Usage</span>
+                <span className="font-bold font-mono text-teal-600 text-sm">1,310 kWh</span>
               </div>
-              <div className="glass-card p-3 rounded-xl border border-slate-800 flex justify-between items-center">
-                <span className="text-slate-400">Expected Monthly Bill</span>
-                <span className="font-bold font-mono text-white text-sm">₹52,400</span>
+              <div className="glass-card p-3 rounded-xl border border-slate-200 flex justify-between items-center">
+                <span className="text-slate-500">Expected Monthly Bill</span>
+                <span className="font-bold font-mono text-slate-900 text-sm">₹52,400</span>
               </div>
             </div>
           </div>
 
           {/* Weather demo */}
-          <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
-            <div className="flex items-center space-x-3 pb-3 border-b border-slate-800">
-              <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400">
+          <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center space-x-3 pb-3 border-b border-slate-200">
+              <div className="p-2 rounded-xl bg-sky-50 text-sky-700">
                 <CloudSun className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="font-bold text-sm text-white">Solar Weather Telemetry</h4>
-                <p className="text-[11px] text-slate-400">
+                <h4 className="font-bold text-sm text-slate-900">Solar Weather Telemetry</h4>
+                <p className="text-[11px] text-slate-500">
                   Demonstration data · Weather API not connected
                 </p>
               </div>
@@ -542,18 +542,18 @@ export const EnergyView: React.FC = () => {
 
             <div className="space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-slate-400 flex items-center gap-1.5">
-                  <Cloud className="w-3.5 h-3.5 text-slate-400" />
+                <span className="text-slate-500 flex items-center gap-1.5">
+                  <Cloud className="w-3.5 h-3.5 text-slate-500" />
                   Example Weather:
                 </span>
-                <span className="font-semibold text-white">Partly Cloudy (27°C)</span>
+                <span className="font-semibold text-slate-900">Partly Cloudy (27°C)</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-400">Example Solar Performance:</span>
+                <span className="text-slate-500">Example Solar Performance:</span>
                 <Badge variant="success">Normal</Badge>
               </div>
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300">
-                <span className="font-bold text-cyan-400 block mb-1">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                <span className="font-bold text-teal-600 block mb-1">
                   Example Recommendation:
                 </span>
                 "Monitor panel performance if cloud cover remains high."
@@ -562,10 +562,10 @@ export const EnergyView: React.FC = () => {
           </div>
 
           {/* Dataset source */}
-          <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center space-x-2.5 text-[11px] text-slate-400">
-            <Database className="w-4 h-4 text-cyan-400 shrink-0" />
+          <div className="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center space-x-2.5 text-[11px] text-slate-500">
+            <Database className="w-4 h-4 text-teal-600 shrink-0" />
             <span>
-              <strong className="text-slate-200">Data Attribution:</strong>{' '}
+              <strong className="text-slate-800">Data Attribution:</strong>{' '}
               UCI Machine Learning Repository & Kaggle Energy Datasets.
               <span className="block mt-1">
                 Latest valid reading: {latestValidTimestamp

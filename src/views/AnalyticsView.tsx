@@ -39,23 +39,23 @@ export const AnalyticsView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Analytics Header Controls */}
-      <div className="glass-panel p-6 rounded-2xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="glass-panel p-6 rounded-2xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold font-display text-white">ORION Cross-Modular Analytics Engine</h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h2 className="text-xl font-bold font-display text-slate-900">ORION Cross-Modular Analytics Engine</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Aggregated time-series data analysis and downloadable compliance reports.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Date Selector */}
-          <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
+          <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
             {['daily', 'weekly', 'monthly', 'quarterly'].map((r) => (
               <button
                 key={r}
                 onClick={() => setDateRange(r)}
                 className={`px-3 py-1.5 rounded-lg capitalize transition-colors ${
-                  dateRange === r ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+                  dateRange === r ? 'bg-teal-600 text-white font-bold' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 {r}
@@ -69,7 +69,7 @@ export const AnalyticsView: React.FC = () => {
               setExportedStatus(null);
               setIsExportModalOpen(true);
             }}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-cyan-500/20 flex items-center space-x-2"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-900 font-bold text-xs shadow-lg shadow-cyan-500/20 flex items-center space-x-2"
           >
             <Download className="w-4 h-4" />
             <span>Download Report</span>
@@ -78,7 +78,7 @@ export const AnalyticsView: React.FC = () => {
       </div>
 
       {/* Module Selection Pills */}
-      <div className="flex bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800 overflow-x-auto scrollbar-none space-x-1">
+      <div className="flex bg-white p-1.5 rounded-2xl border border-slate-200 overflow-x-auto scrollbar-none space-x-1">
         {modules.map((m) => {
           const Icon = m.icon;
           const isActive = activeModule === m.id;
@@ -88,8 +88,8 @@ export const AnalyticsView: React.FC = () => {
               onClick={() => setActiveModule(m.id)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center space-x-2 shrink-0 transition-all ${
                 isActive
-                  ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  ? 'bg-teal-600 text-white font-bold shadow-md shadow-teal-600/20'
+                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -100,42 +100,42 @@ export const AnalyticsView: React.FC = () => {
       </div>
 
       {/* Analytics Content Matrix */}
-      <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-6">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+      <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-6">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-200">
           <div>
-            <h3 className="text-base font-bold font-display text-white uppercase tracking-wider">
+            <h3 className="text-base font-bold font-display text-slate-900 uppercase tracking-wider">
               {activeModule} Diagnostic Summary ({dateRange})
             </h3>
-            <p className="text-xs text-slate-400">Statistical aggregation and historical variance</p>
+            <p className="text-xs text-slate-500">Statistical aggregation and historical variance</p>
           </div>
           <Badge variant="info">Verified Dataset</Badge>
         </div>
 
         {/* Detailed Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-2">
-            <span className="text-[11px] text-slate-400 font-mono uppercase">Mean Operational Index</span>
-            <div className="text-2xl font-bold font-display text-white">94.2%</div>
-            <p className="text-xs text-emerald-400">+3.1% compared to prior period</p>
+          <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
+            <span className="text-[11px] text-slate-500 font-mono uppercase">Mean Operational Index</span>
+            <div className="text-2xl font-bold font-display text-slate-900">94.2%</div>
+            <p className="text-xs text-emerald-700">+3.1% compared to prior period</p>
           </div>
 
-          <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-2">
-            <span className="text-[11px] text-slate-400 font-mono uppercase">Peak Anomaly Outliers</span>
-            <div className="text-2xl font-bold font-display text-white">2 Detected</div>
-            <p className="text-xs text-amber-400">Resolved via automated setpoint adjustment</p>
+          <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
+            <span className="text-[11px] text-slate-500 font-mono uppercase">Peak Anomaly Outliers</span>
+            <div className="text-2xl font-bold font-display text-slate-900">2 Detected</div>
+            <p className="text-xs text-amber-700">Resolved via automated setpoint adjustment</p>
           </div>
 
-          <div className="glass-card p-4 rounded-xl border border-slate-800 space-y-2">
-            <span className="text-[11px] text-slate-400 font-mono uppercase">Estimated Cost Savings</span>
-            <div className="text-2xl font-bold font-display text-white">₹14,850</div>
-            <p className="text-xs text-cyan-400">Achieved via predictive AI scheduling</p>
+          <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
+            <span className="text-[11px] text-slate-500 font-mono uppercase">Estimated Cost Savings</span>
+            <div className="text-2xl font-bold font-display text-slate-900">₹14,850</div>
+            <p className="text-xs text-teal-600">Achieved via predictive AI scheduling</p>
           </div>
         </div>
 
         {/* Simulated Report Table Preview */}
         <div className="overflow-x-auto pt-4">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/80 text-slate-400 font-mono text-[11px] uppercase tracking-wider">
+            <thead className="bg-slate-50 text-slate-500 font-mono text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="p-3 rounded-l-lg">Metric Name</th>
                 <th className="p-3">Baseline Target</th>
@@ -144,21 +144,21 @@ export const AnalyticsView: React.FC = () => {
                 <th className="p-3 rounded-r-lg">Compliance Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
-              <tr className="hover:bg-slate-800/40">
-                <td className="p-3 font-semibold text-white">Primary Metric 01</td>
-                <td className="p-3 font-mono text-slate-400">1,150 units</td>
-                <td className="p-3 font-mono text-cyan-400 font-bold">1,245 units</td>
-                <td className="p-3 font-mono text-amber-400">+8.2%</td>
+            <tbody className="divide-y divide-slate-200">
+              <tr className="hover:bg-slate-100">
+                <td className="p-3 font-semibold text-slate-900">Primary Metric 01</td>
+                <td className="p-3 font-mono text-slate-500">1,150 units</td>
+                <td className="p-3 font-mono text-teal-600 font-bold">1,245 units</td>
+                <td className="p-3 font-mono text-amber-700">+8.2%</td>
                 <td className="p-3">
                   <Badge variant="success">PASSED</Badge>
                 </td>
               </tr>
-              <tr className="hover:bg-slate-800/40">
-                <td className="p-3 font-semibold text-white">Secondary Metric 02</td>
-                <td className="p-3 font-mono text-slate-400">85.0%</td>
-                <td className="p-3 font-mono text-cyan-400 font-bold">84.4%</td>
-                <td className="p-3 font-mono text-slate-400">-0.6%</td>
+              <tr className="hover:bg-slate-100">
+                <td className="p-3 font-semibold text-slate-900">Secondary Metric 02</td>
+                <td className="p-3 font-mono text-slate-500">85.0%</td>
+                <td className="p-3 font-mono text-teal-600 font-bold">84.4%</td>
+                <td className="p-3 font-mono text-slate-500">-0.6%</td>
                 <td className="p-3">
                   <Badge variant="success">PASSED</Badge>
                 </td>
@@ -175,23 +175,23 @@ export const AnalyticsView: React.FC = () => {
         title="Download Analytics & Telemetry Report"
       >
         <div className="space-y-4 text-xs">
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-            <div className="flex justify-between font-mono text-slate-400">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div className="flex justify-between font-mono text-slate-500">
               <span>Target Module:</span>
-              <span className="font-bold text-cyan-400 uppercase">{activeModule}</span>
+              <span className="font-bold text-teal-600 uppercase">{activeModule}</span>
             </div>
-            <div className="flex justify-between font-mono text-slate-400">
+            <div className="flex justify-between font-mono text-slate-500">
               <span>Selected Period:</span>
-              <span className="font-bold text-white uppercase">{dateRange}</span>
+              <span className="font-bold text-slate-900 uppercase">{dateRange}</span>
             </div>
-            <div className="flex justify-between font-mono text-slate-400">
+            <div className="flex justify-between font-mono text-slate-500">
               <span>Format Compatibility:</span>
-              <span className="font-bold text-emerald-400">CSV Data Stream / PDF Document</span>
+              <span className="font-bold text-emerald-700">CSV Data Stream / PDF Document</span>
             </div>
           </div>
 
           {exportedStatus && (
-            <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] animate-fade-in">
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono text-[11px] animate-fade-in">
               {exportedStatus}
             </div>
           )}
@@ -199,15 +199,15 @@ export const AnalyticsView: React.FC = () => {
           <div className="grid grid-cols-2 gap-3 pt-2">
             <button
               onClick={() => handleTriggerExport('CSV')}
-              className="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs flex items-center justify-center space-x-2"
+              className="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-900 font-bold text-xs flex items-center justify-center space-x-2"
             >
-              <FileText className="w-4 h-4 text-emerald-400" />
+              <FileText className="w-4 h-4 text-emerald-700" />
               <span>Export CSV Dataset</span>
             </button>
 
             <button
               onClick={() => handleTriggerExport('PDF')}
-              className="py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center justify-center space-x-2"
+              className="py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center justify-center space-x-2"
             >
               <Download className="w-4 h-4" />
               <span>Export PDF Report</span>

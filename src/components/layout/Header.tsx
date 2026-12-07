@@ -59,21 +59,21 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 bg-[#0F172A]/80 backdrop-blur-md border-b border-slate-800/80 px-4 lg:px-8 py-3.5 flex items-center justify-between">
+    <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200 px-4 lg:px-8 py-3.5 flex items-center justify-between">
       {/* Left section */}
       <div className="flex items-center space-x-3">
         <button
           onClick={onMenuToggle}
-          className="lg:hidden p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
+          className="lg:hidden p-2 rounded-lg bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition-colors"
           aria-label="Open Navigation"
         >
           <Menu className="w-5 h-5" />
         </button>
         <div>
-          <h2 className="text-lg lg:text-xl font-bold font-display text-white leading-tight">
+          <h2 className="text-lg lg:text-xl font-bold font-display text-slate-900 leading-tight">
             {currentInfo.title}
           </h2>
-          <p className="text-xs text-slate-400 hidden sm:block">
+          <p className="text-xs text-slate-500 hidden sm:block">
             {currentInfo.subtitle}
           </p>
         </div>
@@ -82,10 +82,10 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Right section */}
       <div className="flex items-center space-x-3 lg:space-x-4">
         {/* Live Simulation Ticker */}
-        <div className="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-700/60 text-xs text-slate-300">
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-          <RefreshCw className="w-3 h-3 text-cyan-400 animate-spin" style={{ animationDuration: '6s' }} />
-          <span className="font-mono text-[11px] text-slate-300">Updated {lastUpdatedSec}s ago</span>
+        <div className="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-full bg-teal-50/70 border border-teal-200/80 text-xs text-teal-800">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <RefreshCw className="w-3 h-3 text-teal-600 animate-spin" style={{ animationDuration: '6s' }} />
+          <span className="font-mono text-[11px] text-teal-800">Updated {lastUpdatedSec}s ago</span>
         </div>
 
         {/* Global Search Bar */}
@@ -96,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
             placeholder="Search telemetry..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-900 border border-slate-700/80 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:border-teal-600 focus:bg-white"
           />
         </div>
 
@@ -104,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="relative">
           <button
             onClick={() => setShowNotifications(!showNotifications)}
-            className="p-2 rounded-lg bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors relative"
+            className="p-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition-colors relative"
             aria-label="Notifications"
           >
             <Bell className="w-5 h-5" />
@@ -117,47 +117,47 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Notifications Dropdown */}
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-slate-900 border border-slate-700/80 rounded-xl shadow-2xl z-50 overflow-hidden">
-              <div className="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-800/50">
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
+              <div className="p-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <div className="flex items-center space-x-2">
-                  <h4 className="text-sm font-semibold text-white">Notifications</h4>
-                  <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 text-xs font-bold">
+                  <h4 className="text-sm font-semibold text-slate-900">Notifications</h4>
+                  <span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-xs font-bold">
                     {unreadCount} new
                   </span>
                 </div>
                 <button
                   onClick={() => setShowNotifications(false)}
-                  className="text-slate-400 hover:text-white"
+                  className="text-slate-400 hover:text-slate-700"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="max-h-80 overflow-y-auto divide-y divide-slate-800/60">
+              <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
                 {notifications.length === 0 ? (
-                  <p className="p-4 text-xs text-slate-400 text-center">No notifications</p>
+                  <p className="p-4 text-xs text-slate-500 text-center">No notifications</p>
                 ) : (
                   notifications.map((item) => (
                     <div
                       key={item.id}
                       onClick={() => onMarkNotificationRead(item.id)}
-                      className={`p-3 text-xs flex items-start space-x-3 cursor-pointer hover:bg-slate-800/50 transition-colors ${
-                        !item.read ? 'bg-cyan-950/20' : ''
+                      className={`p-3 text-xs flex items-start space-x-3 cursor-pointer hover:bg-slate-50 transition-colors ${
+                        !item.read ? 'bg-teal-50/40' : ''
                       }`}
                     >
                       <div className="mt-0.5">
-                        {item.severity === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-400" />}
-                        {item.severity === 'danger' && <AlertTriangle className="w-4 h-4 text-rose-400" />}
-                        {item.severity === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-                        {item.severity === 'info' && <Info className="w-4 h-4 text-cyan-400" />}
+                        {item.severity === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-500" />}
+                        {item.severity === 'danger' && <AlertTriangle className="w-4 h-4 text-rose-500" />}
+                        {item.severity === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+                        {item.severity === 'info' && <Info className="w-4 h-4 text-teal-600" />}
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <h5 className="font-semibold text-slate-200">{item.title}</h5>
+                          <h5 className="font-semibold text-slate-900">{item.title}</h5>
                           <span className="text-[10px] text-slate-400">{item.timestamp}</span>
                         </div>
-                        <p className="text-slate-400 mt-0.5">{item.description}</p>
-                        <span className="inline-block mt-1 text-[10px] text-cyan-400 bg-cyan-950/40 px-1.5 py-0.5 rounded border border-cyan-800/40">
+                        <p className="text-slate-600 mt-0.5">{item.description}</p>
+                        <span className="inline-block mt-1 text-[10px] text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
                           {item.module}
                         </span>
                       </div>
@@ -172,7 +172,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Logout button */}
         <button
           onClick={onLogout}
-          className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 text-xs font-semibold transition-colors"
+          className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-semibold transition-colors"
           title="Sign Out"
         >
           <LogOut className="w-4 h-4" />

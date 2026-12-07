@@ -54,14 +54,14 @@ export const SettingsView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-2">
+      <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-2">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+          <div className="p-2.5 rounded-xl bg-teal-50 text-teal-600 border border-teal-200">
             <Database className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold font-display text-white">System Settings & Data Source Attributions</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-xl font-bold font-display text-slate-900">System Settings & Data Source Attributions</h2>
+            <p className="text-xs text-slate-500">
               Clear distinction between training datasets, real-time API feeds, simulated telemetry, and user input.
             </p>
           </div>
@@ -70,33 +70,33 @@ export const SettingsView: React.FC = () => {
 
       {/* Dataset Legend Pills */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="glass-card p-3 rounded-xl border border-cyan-500/30 bg-cyan-950/10 text-xs">
-          <span className="font-mono text-cyan-400 font-bold block mb-0.5">Real-time Sensor Data</span>
-          <span className="text-[11px] text-slate-400">Live IoT telemetry streams</span>
+        <div className="glass-card p-3 rounded-xl border border-teal-200 bg-teal-50 text-xs">
+          <span className="font-mono text-teal-600 font-bold block mb-0.5">Real-time Sensor Data</span>
+          <span className="text-[11px] text-slate-500">Live IoT telemetry streams</span>
         </div>
-        <div className="glass-card p-3 rounded-xl border border-emerald-500/30 bg-emerald-950/10 text-xs">
-          <span className="font-mono text-emerald-400 font-bold block mb-0.5">Historical Training</span>
-          <span className="text-[11px] text-slate-400">Public ML benchmarks (UCI/COCO)</span>
+        <div className="glass-card p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-xs">
+          <span className="font-mono text-emerald-700 font-bold block mb-0.5">Historical Training</span>
+          <span className="text-[11px] text-slate-500">Public ML benchmarks (UCI/COCO)</span>
         </div>
-        <div className="glass-card p-3 rounded-xl border border-amber-500/30 bg-amber-950/10 text-xs">
-          <span className="font-mono text-amber-400 font-bold block mb-0.5">Simulated Telemetry</span>
-          <span className="text-[11px] text-slate-400">Prototype mathematical models</span>
+        <div className="glass-card p-3 rounded-xl border border-amber-200 bg-amber-50 text-xs">
+          <span className="font-mono text-amber-700 font-bold block mb-0.5">Simulated Telemetry</span>
+          <span className="text-[11px] text-slate-500">Prototype mathematical models</span>
         </div>
-        <div className="glass-card p-3 rounded-xl border border-purple-500/30 bg-purple-950/10 text-xs">
-          <span className="font-mono text-purple-400 font-bold block mb-0.5">User-Generated</span>
-          <span className="text-[11px] text-slate-400">Interactive user inputs & tickets</span>
+        <div className="glass-card p-3 rounded-xl border border-indigo-200 bg-indigo-50 text-xs">
+          <span className="font-mono text-indigo-700 font-bold block mb-0.5">User-Generated</span>
+          <span className="text-[11px] text-slate-500">Interactive user inputs & tickets</span>
         </div>
       </div>
 
       {/* Data Source Information Table */}
-      <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
-        <h3 className="text-base font-bold font-display text-white pb-3 border-b border-slate-800">
+      <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
+        <h3 className="text-base font-bold font-display text-slate-900 pb-3 border-b border-slate-200">
           Academic Dataset Citation Matrix
         </h3>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/80 text-slate-400 font-mono text-[11px] uppercase tracking-wider">
+            <thead className="bg-slate-50 text-slate-500 font-mono text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="p-3 rounded-l-lg">Module</th>
                 <th className="p-3">Source Dataset / API</th>
@@ -104,15 +104,15 @@ export const SettingsView: React.FC = () => {
                 <th className="p-3 rounded-r-lg">Application Scope</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-slate-200">
               {dataSources.map((ds, idx) => (
-                <tr key={idx} className="hover:bg-slate-800/40 transition-colors">
-                  <td className="p-3 font-semibold text-white">{ds.module}</td>
-                  <td className="p-3 font-mono text-cyan-400 font-semibold">{ds.dataset}</td>
+                <tr key={idx} className="hover:bg-slate-100 transition-colors">
+                  <td className="p-3 font-semibold text-slate-900">{ds.module}</td>
+                  <td className="p-3 font-mono text-teal-600 font-semibold">{ds.dataset}</td>
                   <td className="p-3">
                     <Badge variant="info">{ds.type}</Badge>
                   </td>
-                  <td className="p-3 text-slate-300">{ds.description}</td>
+                  <td className="p-3 text-slate-600">{ds.description}</td>
                 </tr>
               ))}
             </tbody>
@@ -121,12 +121,12 @@ export const SettingsView: React.FC = () => {
       </div>
 
       {/* Database-Ready MongoDB Schema Preview */}
-      <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
-        <div className="flex items-center space-x-3 pb-3 border-b border-slate-800">
-          <Server className="w-5 h-5 text-cyan-400" />
+      <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
+        <div className="flex items-center space-x-3 pb-3 border-b border-slate-200">
+          <Server className="w-5 h-5 text-teal-600" />
           <div>
-            <h3 className="text-base font-bold font-display text-white">MongoDB & REST API Architecture Status</h3>
-            <p className="text-xs text-slate-400">Database collections mapping & Python/FastAPI backend hooks</p>
+            <h3 className="text-base font-bold font-display text-slate-900">MongoDB & REST API Architecture Status</h3>
+            <p className="text-xs text-slate-500">Database collections mapping & Python/FastAPI backend hooks</p>
           </div>
         </div>
 
@@ -148,9 +148,9 @@ export const SettingsView: React.FC = () => {
             'buildings',
             'floors',
           ].map((col) => (
-            <div key={col} className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center space-x-2">
+            <div key={col} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center space-x-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span className="text-slate-300">db.{col}</span>
+              <span className="text-slate-600">db.{col}</span>
             </div>
           ))}
         </div>

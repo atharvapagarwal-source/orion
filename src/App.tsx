@@ -74,10 +74,10 @@ export function App() {
         return <AnalyticsView />;
       case 'ai-assistant':
         return (
-          <div className="glass-panel p-8 rounded-2xl border border-slate-800 text-center space-y-4">
-            <h2 className="text-xl font-bold font-display text-white">ORION AI Assistant Portal</h2>
-            <p className="text-xs text-slate-400 max-w-lg mx-auto">
-              Click the floating <strong className="text-cyan-400">"ORION AI"</strong> button in the bottom-right corner to open the interactive copilot window.
+          <div className="glass-panel p-8 rounded-2xl border border-slate-200 text-center space-y-4">
+            <h2 className="text-xl font-bold font-display text-slate-900">ORION AI Assistant Portal</h2>
+            <p className="text-xs text-slate-600 max-w-lg mx-auto">
+              Click the floating <strong className="text-teal-600">"ORION AI"</strong> button in the bottom-right corner to open the interactive copilot window.
             </p>
           </div>
         );
@@ -91,7 +91,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070A12] text-slate-100 flex font-sans">
+    <div className="min-h-screen bg-[#F4F7F6] text-slate-900 flex font-sans">
       {/* Sidebar Navigation */}
       <Sidebar
         activeView={activeView}

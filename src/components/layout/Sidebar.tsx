@@ -65,35 +65,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Mobile backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-slate-900/35 backdrop-blur-sm z-40 lg:hidden"
           onClick={onClose}
         />
       )}
 
       <aside
-        className={`fixed top-0 left-0 bottom-0 z-50 w-64 bg-[#0F172A] border-r border-slate-800 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 left-0 bottom-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Header Branding */}
-        <div className="p-5 border-b border-slate-800/80 flex items-center justify-between">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center shadow-md shadow-teal-600/20">
               <Box className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="font-display font-bold text-lg tracking-wider text-white flex items-center gap-1.5">
+              <h1 className="font-display font-bold text-lg tracking-wider text-slate-900 flex items-center gap-1.5">
                 ORION
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-sans font-semibold border border-cyan-500/30">
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-sans font-semibold border border-teal-200">
                   AI v2.4
                 </span>
               </h1>
-              <p className="text-[11px] text-slate-400 font-medium">AI Building Digital Twin</p>
+              <p className="text-[11px] text-slate-500 font-medium">AI Building Digital Twin</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+            className="lg:hidden p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100"
           >
             <X className="w-5 h-5" />
           </button>
@@ -110,30 +110,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => handleNavClick(item.id)}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg font-medium text-sm transition-all duration-150 group ${
                   isActive
-                    ? 'bg-gradient-to-r from-cyan-500/20 to-blue-600/10 text-cyan-400 border border-cyan-500/30 shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                    ? 'bg-teal-50 text-teal-700 border border-teal-200 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
                 }`}
               >
                 <div className="flex items-center space-x-3">
                   <Icon
                     className={`w-4 h-4 transition-colors ${
-                      isActive ? 'text-cyan-400' : 'text-slate-400 group-hover:text-slate-200'
+                      isActive ? 'text-teal-600' : 'text-slate-400 group-hover:text-slate-700'
                     }`}
                   />
                   <span>{item.label}</span>
                 </div>
-                {isActive && <ChevronRight className="w-4 h-4 text-cyan-400" />}
+                {isActive && <ChevronRight className="w-4 h-4 text-teal-600" />}
               </button>
             );
           })}
         </nav>
 
         {/* Footer Status & User Info */}
-        <div className="p-4 border-t border-slate-800/80 bg-slate-900/50 space-y-3">
+        <div className="p-4 border-t border-slate-200 bg-slate-50/80 space-y-3">
           {/* System status */}
-          <div className="px-3 py-2 rounded-lg bg-emerald-950/40 border border-emerald-500/20 flex items-center space-x-2.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <div className="flex items-center space-x-1.5 text-xs text-emerald-400 font-medium">
+          <div className="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center space-x-2.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+            <div className="flex items-center space-x-1.5 text-xs text-emerald-700 font-medium">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>All Systems Operational</span>
             </div>
@@ -142,12 +142,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* User profile dropdown / info */}
           <div className="pt-1 flex items-center justify-between">
             <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-cyan-400 font-bold text-xs">
+              <div className="w-8 h-8 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 font-bold text-xs">
                 <User className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-white leading-tight">Admin</p>
-                <p className="text-[10px] text-slate-400">{role}</p>
+                <p className="text-xs font-semibold text-slate-900 leading-tight">Admin</p>
+                <p className="text-[10px] text-slate-500">{role}</p>
               </div>
             </div>
             
@@ -155,7 +155,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as UserRole)}
-              className="bg-slate-800 text-[11px] text-slate-300 border border-slate-700 rounded px-2 py-1 outline-none focus:border-cyan-500 cursor-pointer"
+              className="bg-white text-[11px] text-slate-700 border border-slate-200 rounded px-2 py-1 outline-none focus:border-teal-600 cursor-pointer"
             >
               <option value="Administrator">Admin</option>
               <option value="Facility Manager">Manager</option>

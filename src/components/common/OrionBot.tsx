@@ -83,61 +83,61 @@ export const OrionBot: React.FC = () => {
       {/* Floating Action Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-40 flex items-center space-x-2 px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold rounded-full shadow-lg shadow-cyan-500/30 transition-all duration-200 hover:scale-105"
+        className="fixed bottom-6 right-6 z-40 flex items-center space-x-2 px-4 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-semibold rounded-full shadow-lg shadow-teal-600/25 transition-all duration-200 hover:scale-105"
       >
-        <Sparkles className="w-5 h-5 text-cyan-200 animate-spin" style={{ animationDuration: '4s' }} />
+        <Sparkles className="w-5 h-5 text-teal-100 animate-spin" style={{ animationDuration: '4s' }} />
         <span>ORION AI</span>
       </button>
 
       {/* Chatbot Modal Drawer */}
       {isOpen && (
-        <div className="fixed bottom-20 right-4 sm:right-6 z-50 w-[92vw] sm:w-[420px] bg-slate-900 border border-slate-700/90 rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[520px] animate-fade-in">
+        <div className="fixed bottom-20 right-4 sm:right-6 z-50 w-[92vw] sm:w-[420px] bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[520px] animate-fade-in">
           {/* Header */}
-          <div className="p-4 bg-gradient-to-r from-slate-800 to-slate-900 border-b border-slate-700/80 flex items-center justify-between">
+          <div className="p-4 bg-gradient-to-r from-teal-50 to-emerald-50/60 border-b border-slate-200 flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+              <div className="w-9 h-9 rounded-xl bg-teal-600/10 border border-teal-600/25 flex items-center justify-center text-teal-700">
                 <Bot className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
+                <h4 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
                   ORION AI Assistant
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 </h4>
-                <p className="text-[11px] text-slate-400">LLM-ready Digital Twin Copilot</p>
+                <p className="text-[11px] text-slate-500">LLM-ready Digital Twin Copilot</p>
               </div>
             </div>
             <button
               onClick={() => setIsOpen(false)}
-              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+              className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Messages Body */}
-          <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-950/40">
+          <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/70">
             {messages.map((m, idx) => (
               <div
                 key={idx}
                 className={`flex space-x-2 text-xs ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 {m.sender === 'orion' && (
-                  <div className="w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0 mt-0.5">
+                  <div className="w-6 h-6 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 shrink-0 mt-0.5">
                     <Bot className="w-3.5 h-3.5" />
                   </div>
                 )}
                 <div
                   className={`max-w-[82%] p-3 rounded-xl leading-relaxed ${
                     m.sender === 'user'
-                      ? 'bg-cyan-600 text-white rounded-tr-none'
-                      : 'bg-slate-800/90 text-slate-200 border border-slate-700/80 rounded-tl-none'
+                      ? 'bg-teal-600 text-white rounded-tr-none shadow-sm'
+                      : 'bg-white text-slate-700 border border-slate-200 rounded-tl-none shadow-sm'
                   }`}
                 >
                   <p className="whitespace-pre-line">{m.text}</p>
                   <span className="block text-[9px] opacity-60 text-right mt-1">{m.time}</span>
                 </div>
                 {m.sender === 'user' && (
-                  <div className="w-6 h-6 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0 mt-0.5">
+                  <div className="w-6 h-6 rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-700 shrink-0 mt-0.5">
                     <User className="w-3.5 h-3.5" />
                   </div>
                 )}
@@ -146,12 +146,12 @@ export const OrionBot: React.FC = () => {
           </div>
 
           {/* Preconfigured Quick Questions */}
-          <div className="px-3 py-2 border-t border-slate-800 bg-slate-900/60 overflow-x-auto whitespace-nowrap flex space-x-2 scrollbar-none">
+          <div className="px-3 py-2 border-t border-slate-200 bg-white overflow-x-auto whitespace-nowrap flex space-x-2 scrollbar-none">
             {sampleQuestions.map((sq, i) => (
               <button
                 key={i}
                 onClick={() => handleSend(sq)}
-                className="text-[10px] px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-cyan-300 hover:bg-slate-700 hover:text-white transition-colors"
+                className="text-[10px] px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-700 hover:bg-teal-100 hover:text-teal-900 transition-colors"
               >
                 {sq}
               </button>
@@ -159,18 +159,18 @@ export const OrionBot: React.FC = () => {
           </div>
 
           {/* Input Bar */}
-          <div className="p-3 border-t border-slate-800 bg-slate-900 flex items-center space-x-2">
+          <div className="p-3 border-t border-slate-200 bg-white flex items-center space-x-2">
             <input
               type="text"
               placeholder="Ask ORION about building telemetry..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-              className="flex-1 bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+              className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-teal-600"
             />
             <button
               onClick={() => handleSend()}
-              className="p-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold transition-colors"
+              className="p-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold transition-colors"
             >
               <Send className="w-4 h-4" />
             </button>

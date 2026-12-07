@@ -9,17 +9,16 @@ export default {
     extend: {
       colors: {
         orion: {
-          dark: '#0B0F19',
-          navy: '#111827',
-          card: '#1F2937',
-          border: '#374151',
-          accent: '#06B6D4', // cyan-500
-          accentHover: '#0891B2',
-          blue: '#3B82F6',
-          purple: '#8B5CF6',
-          emerald: '#10B981',
-          amber: '#F59E0B',
-          rose: '#F43F5E',
+          canvas: '#F4F7F6',
+          surface: '#FFFFFF',
+          muted: '#F1F5F9',
+          border: '#E2E8F0',
+          accent: '#0D9488', // teal-600
+          accentHover: '#0F766E', // teal-700
+          mint: '#10B981',
+          amber: '#D97706',
+          rose: '#E11D48',
+          indigo: '#4F46E5',
         }
       },
       fontFamily: {

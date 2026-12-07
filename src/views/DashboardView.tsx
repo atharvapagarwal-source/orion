@@ -191,8 +191,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       change: energyData.error ? 'Error' : 'Database',
       changeType: 'neutral' as const,
       icon: Zap,
-      iconColor: 'text-amber-400',
-      accentColor: 'border-amber-500/20 bg-amber-950/10',
+      iconColor: 'text-amber-700',
+      accentColor: 'border-amber-200 bg-amber-50',
       targetView: 'energy',
     },
     {
@@ -202,8 +202,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       change: energyData.error ? 'Error' : 'Database',
       changeType: 'positive' as const,
       icon: Sun,
-      iconColor: 'text-emerald-400',
-      accentColor: 'border-emerald-500/20 bg-emerald-950/10',
+      iconColor: 'text-emerald-700',
+      accentColor: 'border-emerald-200 bg-emerald-50',
       targetView: 'energy',
     },
     {
@@ -213,8 +213,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       change: 'Active',
       changeType: 'negative' as const,
       icon: AlertTriangle,
-      iconColor: 'text-rose-400',
-      accentColor: 'border-rose-500/20 bg-rose-950/10',
+      iconColor: 'text-rose-700',
+      accentColor: 'border-rose-200 bg-rose-50',
       targetView: 'emergency',
     },
     {
@@ -224,8 +224,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       change: 'Normal',
       changeType: 'positive' as const,
       icon: Users,
-      iconColor: 'text-cyan-400',
-      accentColor: 'border-cyan-500/20 bg-cyan-950/10',
+      iconColor: 'text-teal-600',
+      accentColor: 'border-teal-200 bg-teal-50',
       targetView: 'attendance',
     },
     {
@@ -235,8 +235,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       change: '72% Full',
       changeType: 'neutral' as const,
       icon: Car,
-      iconColor: 'text-blue-400',
-      accentColor: 'border-blue-500/20 bg-blue-950/10',
+      iconColor: 'text-sky-700',
+      accentColor: 'border-sky-200 bg-sky-50',
       targetView: 'parking',
     },
     {
@@ -246,8 +246,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       change: '3 Overdue',
       changeType: 'negative' as const,
       icon: MessageSquareWarning,
-      iconColor: 'text-purple-400',
-      accentColor: 'border-purple-500/20 bg-purple-950/10',
+      iconColor: 'text-indigo-700',
+      accentColor: 'border-indigo-200 bg-indigo-50',
       targetView: 'complaints',
     },
     {
@@ -268,8 +268,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       change: '1 Action Required',
       changeType: 'negative' as const,
       icon: Activity,
-      iconColor: 'text-rose-400',
-      accentColor: 'border-rose-500/20 bg-rose-950/10',
+      iconColor: 'text-rose-700',
+      accentColor: 'border-rose-200 bg-rose-50',
       targetView: 'maintenance',
     },
   ];
@@ -278,41 +278,41 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
     <div className="space-y-6">
 
       {/* Top Banner & Building Health Score Dial */}
-      <div className="glass-panel rounded-2xl p-6 border border-slate-800 relative overflow-hidden">
+      <div className="glass-panel rounded-2xl p-6 border border-slate-200 relative overflow-hidden">
 
-        <div className="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-80 bg-teal-50 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
 
           <div className="space-y-2">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-600 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
               <span>AI Digital Twin Live Operational Telemetry</span>
             </div>
 
-            <h1 className="text-2xl lg:text-3xl font-bold font-display text-white">
+            <h1 className="text-2xl lg:text-3xl font-bold font-display text-slate-900">
               ORION Building Control Matrix
             </h1>
 
-            <p className="text-xs lg:text-sm text-slate-400 max-w-2xl">
+            <p className="text-xs lg:text-sm text-slate-500 max-w-2xl">
               Real-time multi-sensor fusion monitoring across 5 building floors, environmental control systems, security feeds, and AI predictive maintenance engines.
             </p>
           </div>
 
           {/* Building Health Dial */}
-          <div className="flex items-center space-x-5 bg-slate-900/90 border border-slate-700/80 p-4 rounded-xl shadow-lg shrink-0">
+          <div className="flex items-center space-x-5 bg-white border border-slate-200 p-4 rounded-xl shadow-lg shrink-0">
 
             <div className="relative w-20 h-20 flex items-center justify-center">
               <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                 <path
-                  className="text-slate-800"
+                  className="text-slate-200"
                   strokeWidth="3.5"
                   stroke="currentColor"
                   fill="none"
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
                 <path
-                  className="text-cyan-400 transition-all duration-1000 ease-out"
+                  className="text-teal-600 transition-all duration-1000 ease-out"
                   strokeDasharray="92, 100"
                   strokeWidth="3.5"
                   strokeLinecap="round"
@@ -323,13 +323,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
               </svg>
 
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xl font-bold font-display text-white">92</span>
-                <span className="text-[9px] text-slate-400 font-mono">/ 100</span>
+                <span className="text-xl font-bold font-display text-slate-900">92</span>
+                <span className="text-[9px] text-slate-500 font-mono">/ 100</span>
               </div>
             </div>
 
             <div>
-              <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold">
+              <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold">
                 Building Health Score
               </p>
 
@@ -337,10 +337,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
                 <Badge variant="success" size="md">
                   Status: Excellent
                 </Badge>
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                <ShieldCheck className="w-4 h-4 text-emerald-700" />
               </div>
 
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-500 mt-1">
                 Nominal performance across all 5 floors
               </p>
             </div>
@@ -367,26 +367,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       </div>
 
       {/* AI INSIGHTS SECTION */}
-      <div className="glass-panel rounded-2xl p-6 border border-slate-800">
+      <div className="glass-panel rounded-2xl p-6 border border-slate-200">
 
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center space-x-3">
 
-            <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+            <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-600">
               <Sparkles className="w-5 h-5" />
             </div>
 
             <div>
-              <h3 className="text-lg font-bold font-display text-white">
+              <h3 className="text-lg font-bold font-display text-slate-900">
                 AI Building Insights
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Automated neural pattern analysis & anomaly detection
               </p>
             </div>
           </div>
 
-          <span className="text-xs text-cyan-400 font-mono bg-cyan-950/50 px-2.5 py-1 rounded-lg border border-cyan-800/40">
+          <span className="text-xs text-teal-600 font-mono bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200">
             5 Active Recommendations
           </span>
         </div>
@@ -395,7 +395,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
           {mockAIInsights.map((insight) => (
             <div
               key={insight.id}
-              className="glass-card rounded-xl p-4 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-700 transition-all"
+              className="glass-card rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-200 transition-all"
             >
               <div className="flex items-start space-x-3">
 
@@ -413,12 +413,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
                 </div>
 
                 <div>
-                  <h4 className="text-xs sm:text-sm font-semibold text-slate-100 leading-snug">
+                  <h4 className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
                     {insight.message}
                   </h4>
 
-                  <div className="flex flex-wrap items-center gap-3 mt-1.5 text-[11px] text-slate-400">
-                    <span className="flex items-center gap-1 font-mono text-slate-400">
+                  <div className="flex flex-wrap items-center gap-3 mt-1.5 text-[11px] text-slate-500">
+                    <span className="flex items-center gap-1 font-mono text-slate-500">
                       <Clock className="w-3 h-3" />
                       {insight.timestamp}
                     </span>
@@ -434,7 +434,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
 
               <button
                 onClick={() => setSelectedInsight(insight)}
-                className="self-start sm:self-center px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center space-x-1.5 transition-colors shrink-0"
+                className="self-start sm:self-center px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 text-teal-700 text-xs font-semibold flex items-center space-x-1.5 transition-colors shrink-0"
               >
                 <span>View Details</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -445,21 +445,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       </div>
 
       {/* Quick Access to Digital Twin 3D View */}
-      <div className="glass-panel rounded-2xl p-6 border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="glass-panel rounded-2xl p-6 border border-slate-200 bg-gradient-to-r from-white via-white to-teal-50/70 flex flex-col md:flex-row md:items-center justify-between gap-4">
 
         <div>
-          <h3 className="text-base font-bold font-display text-white">
+          <h3 className="text-base font-bold font-display text-slate-900">
             Interactive 3D Digital Twin Viewer
           </h3>
 
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Explore 5-floor building 3D mesh, temperature distribution, CCTV camera placements, and equipment health.
           </p>
         </div>
 
         <button
           onClick={() => onNavigate('digital-twin')}
-          className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/20 flex items-center space-x-2 transition-all self-start md:self-auto shrink-0"
+          className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-lg shadow-teal-600/20 flex items-center space-x-2 transition-all self-start md:self-auto shrink-0"
         >
           <span>Launch 3D Building Twin</span>
           <ArrowRight className="w-4 h-4" />
@@ -475,8 +475,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
         {selectedInsight && (
           <div className="space-y-4 text-xs">
 
-            <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
-              <span className="text-slate-400 font-mono">
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span className="text-slate-500 font-mono">
                 Timestamp: {selectedInsight.timestamp}
               </span>
 
@@ -486,11 +486,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             </div>
 
             <div>
-              <h4 className="font-bold text-sm text-white">
+              <h4 className="font-bold text-sm text-slate-900">
                 {selectedInsight.message}
               </h4>
 
-              <p className="text-slate-300 mt-2 leading-relaxed bg-slate-800/60 p-4 rounded-xl border border-slate-700/60">
+              <p className="text-slate-600 mt-2 leading-relaxed bg-slate-100 p-4 rounded-xl border border-slate-200">
                 {selectedInsight.details}
               </p>
             </div>
@@ -512,7 +512,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
                     onNavigate('complaints');
                   }
                 }}
-                className="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs hover:bg-cyan-400"
+                className="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold text-xs hover:bg-teal-700"
               >
                 Go to Module Page
               </button>
