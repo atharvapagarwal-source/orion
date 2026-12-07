@@ -19,25 +19,43 @@ import {
   User,
   X
 } from 'lucide-react';
-import type { UserRole } from '../../types';
+import type { UserRole, UserSession } from '../../types';
 
 interface SidebarProps {
   activeView: string;
   setActiveView: (view: string) => void;
-  role: UserRole;
+  session: UserSession;
   setRole: (role: UserRole) => void;
   isOpen: boolean;
   onClose: () => void;
 }
 
+const ROLE_ALLOWED_VIEWS: Record<UserRole, string[]> = {
+  Administrator: [
+    'dashboard', 'digital-twin', 'cctv', 'emergency', 'energy', 'attendance',
+    'parking', 'complaints', 'waste', 'maintenance', 'analytics', 'ai-assistant', 'settings', 'about',
+  ],
+  'Facility Manager': [
+    'dashboard', 'digital-twin', 'cctv', 'emergency', 'energy', 'attendance',
+    'parking', 'complaints', 'waste', 'maintenance', 'analytics', 'ai-assistant', 'settings', 'about',
+  ],
+  Security: [
+    'dashboard', 'digital-twin', 'cctv', 'emergency', 'attendance', 'parking', 'ai-assistant', 'about',
+  ],
+  Resident: [
+    'dashboard', 'parking', 'complaints', 'waste', 'ai-assistant', 'about',
+  ],
+};
+
 export const Sidebar: React.FC<SidebarProps> = ({
   activeView,
   setActiveView,
-  role,
+  session,
   setRole,
   isOpen,
   onClose,
 }) => {
+  const { role } = session;
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'digital-twin', label: 'Digital Twin', icon: Box },
@@ -101,7 +119,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Navigation items */}
         <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-          {navItems.map((item) => {
+          {navItems
+            .filter((item) => ROLE_ALLOWED_VIEWS[role].includes(item.id))
+            .map((item) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
             return (
@@ -146,8 +166,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <User className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-slate-900 leading-tight">Admin</p>
-                <p className="text-[10px] text-slate-500">{role}</p>
+                <p className="text-xs font-semibold text-slate-900 leading-tight">{session.name}</p>
+                <p className="text-[10px] text-slate-500">
+                  {role} · {session.allowedTowers.length > 1 ? `${session.allowedTowers.length} Towers` : `Tower ${session.selectedTower}`}
+                </p>
               </div>
             </div>
             

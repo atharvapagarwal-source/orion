@@ -13,21 +13,32 @@ import {
   ArrowRight,
   Clock,
   ChevronRight,
-  ShieldCheck
+  ShieldCheck,
+  Building2,
+  Lock
 } from 'lucide-react';
 
 import { KPICard } from '../components/common/KPICard';
 import { Badge } from '../components/common/Badge';
 import { Modal } from '../components/common/Modal';
-import { mockAIInsights } from '../data/mockData';
+import { mockAIInsights, mockTowers } from '../data/mockData';
 import { supabase } from '../lib/supabase';
-import type { AIInsight } from '../types';
+import type { AIInsight, UserSession } from '../types';
 
 interface DashboardViewProps {
   onNavigate: (view: string) => void;
+  session: UserSession;
+  onSelectTower: (towerId: string) => void;
 }
 
-export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
+export const DashboardView: React.FC<DashboardViewProps> = ({
+  onNavigate,
+  session,
+  onSelectTower,
+}) => {
+  const accessibleTowers = mockTowers.filter((t) => session.allowedTowers.includes(t.id));
+  const activeTower =
+    accessibleTowers.find((t) => t.id === session.selectedTower) || accessibleTowers[0];
   const [selectedInsight, setSelectedInsight] = useState<AIInsight | null>(null);
 
   // Supabase energy data
@@ -291,11 +302,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             </div>
 
             <h1 className="text-2xl lg:text-3xl font-bold font-display text-slate-900">
-              ORION Building Control Matrix
+              {activeTower ? `${activeTower.name} — Control Matrix` : 'ORION Building Control Matrix'}
             </h1>
 
             <p className="text-xs lg:text-sm text-slate-500 max-w-2xl">
-              Real-time multi-sensor fusion monitoring across 5 building floors, environmental control systems, security feeds, and AI predictive maintenance engines.
+              {session.role === 'Administrator'
+                ? `Owner Portfolio View: Full access across all ${accessibleTowers.length} towers (${session.allowedTowers.join(', ')}).`
+                : session.role === 'Facility Manager'
+                ? `Cluster ${session.assignedCluster} Operations: Managing towers ${session.allowedTowers.join(', ')}.`
+                : session.role === 'Security'
+                ? `Security Desk Scope: Locked to Tower ${session.selectedTower} surveillance & gate telemetry.`
+                : `Resident Scope: Tower ${session.selectedTower} · Unit ${session.unitNumber}.`}
             </p>
           </div>
 
@@ -313,7 +330,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
                 />
                 <path
                   className="text-teal-600 transition-all duration-1000 ease-out"
-                  strokeDasharray="92, 100"
+                  strokeDasharray={`${activeTower?.healthScore ?? 92}, 100`}
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   stroke="currentColor"
@@ -323,28 +340,80 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
               </svg>
 
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xl font-bold font-display text-slate-900">92</span>
+                <span className="text-xl font-bold font-display text-slate-900">{activeTower?.healthScore ?? 92}</span>
                 <span className="text-[9px] text-slate-500 font-mono">/ 100</span>
               </div>
             </div>
 
             <div>
               <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold">
-                Building Health Score
+                Tower Health Score
               </p>
 
               <div className="flex items-center space-x-2 mt-1">
                 <Badge variant="success" size="md">
-                  Status: Excellent
+                  Status: {activeTower?.status ?? 'Excellent'}
                 </Badge>
                 <ShieldCheck className="w-4 h-4 text-emerald-700" />
               </div>
 
               <p className="text-[11px] text-slate-500 mt-1">
-                Nominal performance across all 5 floors
+                Nominal performance across {activeTower?.floorsCount ?? 5} floors
               </p>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Role-Scoped Tower Portfolio Strip */}
+      <div className="glass-panel rounded-2xl p-5 border border-slate-200 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center space-x-2">
+            <Building2 className="w-4 h-4 text-teal-600" />
+            <h3 className="text-sm font-bold font-display text-slate-900">
+              {session.role === 'Administrator'
+                ? 'All Towers Portfolio (Owner Access)'
+                : session.role === 'Facility Manager'
+                ? `Cluster ${session.assignedCluster} Assigned Towers`
+                : 'Your Assigned Tower Scope'}
+            </h3>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500 flex items-center gap-1">
+            {accessibleTowers.length === 1 && <Lock className="w-3 h-3 text-amber-600" />}
+            {accessibleTowers.length} {accessibleTowers.length === 1 ? 'Tower Accessible' : 'Towers Accessible'}
+          </span>
+        </div>
+
+        <div className={`grid grid-cols-1 sm:grid-cols-2 ${accessibleTowers.length >= 3 ? 'lg:grid-cols-3 xl:grid-cols-5' : ''} gap-3`}>
+          {accessibleTowers.map((tower) => {
+            const isSelected = tower.id === activeTower?.id;
+            return (
+              <button
+                key={tower.id}
+                type="button"
+                onClick={() => onSelectTower(tower.id)}
+                className={`text-left p-3.5 rounded-xl border transition-all ${
+                  isSelected
+                    ? 'bg-teal-50/80 border-teal-400 shadow-sm'
+                    : 'bg-white border-slate-200 hover:border-teal-300'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold font-mono text-teal-700">
+                    {tower.id} · Cluster {tower.cluster}
+                  </span>
+                  <Badge variant={tower.activeAlerts > 1 ? 'warning' : 'success'}>
+                    {tower.healthScore}%
+                  </Badge>
+                </div>
+                <p className="text-sm font-bold text-slate-900 mt-1">{tower.name}</p>
+                <div className="flex items-center justify-between text-[11px] text-slate-500 mt-2">
+                  <span>{tower.energyKwh} kWh</span>
+                  <span>{tower.occupancy} people</span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 

@@ -12,6 +12,9 @@ import type {
   WasteBin,
   MaintenanceEquipment,
   NotificationItem,
+  TowerInfo,
+  UserRole,
+  UserSession,
 } from '../types';
 
 export const mockBuildingData: Building = {
@@ -245,3 +248,119 @@ export const mockNotifications: NotificationItem[] = [
   { id: 'n-4', title: 'Solar Generation Optimal', description: 'Peak yield reached 380 kWh under clear skies.', timestamp: '5h ago', severity: 'success', module: 'Electricity & Solar', read: true },
   { id: 'n-5', title: 'Parking Deck Available', description: '28 spaces currently vacant on Ground Floor.', timestamp: '6h ago', severity: 'info', module: 'Smart Parking', read: true },
 ];
+
+export const mockTowers: TowerInfo[] = [
+  {
+    id: 'A1',
+    cluster: 'A',
+    name: 'ORION Tower A1',
+    floorsCount: 5,
+    healthScore: 92,
+    status: 'Excellent',
+    occupancy: 248,
+    energyKwh: 1245,
+    solarKwh: 380,
+    activeAlerts: 1,
+    securityStatus: 'Secured',
+  },
+  {
+    id: 'A2',
+    cluster: 'A',
+    name: 'ORION Tower A2',
+    floorsCount: 5,
+    healthScore: 88,
+    status: 'Good',
+    occupancy: 194,
+    energyKwh: 980,
+    solarKwh: 310,
+    activeAlerts: 2,
+    securityStatus: 'Alert',
+  },
+  {
+    id: 'A3',
+    cluster: 'A',
+    name: 'ORION Tower A3',
+    floorsCount: 5,
+    healthScore: 95,
+    status: 'Excellent',
+    occupancy: 215,
+    energyKwh: 1110,
+    solarKwh: 405,
+    activeAlerts: 0,
+    securityStatus: 'Secured',
+  },
+  {
+    id: 'B1',
+    cluster: 'B',
+    name: 'ORION Tower B1',
+    floorsCount: 6,
+    healthScore: 84,
+    status: 'Good',
+    occupancy: 310,
+    energyKwh: 1490,
+    solarKwh: 440,
+    activeAlerts: 3,
+    securityStatus: 'Secured',
+  },
+  {
+    id: 'B2',
+    cluster: 'B',
+    name: 'ORION Tower B2',
+    floorsCount: 6,
+    healthScore: 91,
+    status: 'Excellent',
+    occupancy: 276,
+    energyKwh: 1320,
+    solarKwh: 395,
+    activeAlerts: 1,
+    securityStatus: 'Secured',
+  },
+];
+
+export function createSessionForRole(
+  role: UserRole,
+  options?: { cluster?: 'A' | 'B'; towerId?: string; unitNumber?: string; email?: string }
+): UserSession {
+  if (role === 'Administrator') {
+    return {
+      role,
+      name: 'Owner / Admin',
+      email: options?.email || 'owner@orion.smartbuilding.edu',
+      assignedCluster: 'ALL',
+      allowedTowers: mockTowers.map((t) => t.id),
+      selectedTower: options?.towerId || 'A1',
+    };
+  }
+  if (role === 'Facility Manager') {
+    const cluster = options?.cluster || 'A';
+    const clusterTowers = mockTowers.filter((t) => t.cluster === cluster).map((t) => t.id);
+    return {
+      role,
+      name: `Cluster ${cluster} Manager`,
+      email: options?.email || `manager.${cluster.toLowerCase()}@orion.smartbuilding.edu`,
+      assignedCluster: cluster,
+      allowedTowers: clusterTowers,
+      selectedTower: options?.towerId && clusterTowers.includes(options.towerId) ? options.towerId : clusterTowers[0],
+    };
+  }
+  if (role === 'Security') {
+    const towerId = options?.towerId || 'A1';
+    return {
+      role,
+      name: `Security Desk (${towerId})`,
+      email: options?.email || `security.${towerId.toLowerCase()}@orion.smartbuilding.edu`,
+      allowedTowers: [towerId],
+      selectedTower: towerId,
+    };
+  }
+  const towerId = options?.towerId || 'A1';
+  const unitNumber = options?.unitNumber || `${towerId}-302`;
+  return {
+    role: 'Resident',
+    name: `Resident (${unitNumber})`,
+    email: options?.email || `resident.${unitNumber.toLowerCase()}@orion.smartbuilding.edu`,
+    allowedTowers: [towerId],
+    selectedTower: towerId,
+    unitNumber,
+  };
+}

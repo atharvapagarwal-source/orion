@@ -8,13 +8,17 @@ import {
   CheckCircle2,
   AlertTriangle,
   Info,
-  X
+  X,
+  Building2,
+  Lock
 } from 'lucide-react';
-import type { NotificationItem } from '../../types';
+import type { NotificationItem, UserSession } from '../../types';
 
 interface HeaderProps {
   onMenuToggle: () => void;
   activeView: string;
+  session: UserSession;
+  onSelectTower: (towerId: string) => void;
   notifications: NotificationItem[];
   onMarkNotificationRead: (id: string) => void;
   onLogout: () => void;
@@ -40,6 +44,8 @@ const viewTitles: Record<string, { title: string; subtitle: string }> = {
 export const Header: React.FC<HeaderProps> = ({
   onMenuToggle,
   activeView,
+  session,
+  onSelectTower,
   notifications,
   onMarkNotificationRead,
   onLogout,
@@ -81,6 +87,33 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Right section */}
       <div className="flex items-center space-x-3 lg:space-x-4">
+        {/* Tower Scope Switcher / Badge */}
+        {session.allowedTowers.length > 1 ? (
+          <div className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+            <Building2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+            <select
+              value={session.selectedTower}
+              onChange={(e) => onSelectTower(e.target.value)}
+              aria-label="Active Tower"
+              className="bg-transparent text-slate-800 font-semibold outline-none cursor-pointer"
+            >
+              {session.allowedTowers.map((tId) => (
+                <option key={tId} value={tId}>
+                  Tower {tId}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">
+            <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+            <span>
+              Tower {session.selectedTower}
+              {session.unitNumber ? ` · ${session.unitNumber}` : ' Only'}
+            </span>
+          </div>
+        )}
+
         {/* Live Simulation Ticker */}
         <div className="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-full bg-teal-50/70 border border-teal-200/80 text-xs text-teal-800">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />

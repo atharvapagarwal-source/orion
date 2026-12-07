@@ -166,3 +166,27 @@ export interface NotificationItem {
   module: string;
   read: boolean;
 }
+
+export interface TowerInfo {
+  id: string;
+  cluster: 'A' | 'B';
+  name: string;
+  floorsCount: number;
+  healthScore: number;
+  status: 'Excellent' | 'Good' | 'Fair';
+  occupancy: number;
+  energyKwh: number;
+  solarKwh: number;
+  activeAlerts: number;
+  securityStatus: 'Secured' | 'Alert';
+}
+
+export interface UserSession {
+  role: UserRole;
+  name: string;
+  email: string;
+  assignedCluster?: 'A' | 'B' | 'ALL';
+  allowedTowers: string[];
+  selectedTower: string;
+  unitNumber?: string;
+}

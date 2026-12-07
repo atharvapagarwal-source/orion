@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { UserRole, NotificationItem } from './types';
-import { mockNotifications } from './data/mockData';
+import type { UserRole, NotificationItem, UserSession } from './types';
+import { mockNotifications, createSessionForRole } from './data/mockData';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { OrionBot } from './components/common/OrionBot';
@@ -21,8 +21,8 @@ import { SettingsView } from './views/SettingsView';
 import { AboutView } from './views/AboutView';
 
 export function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
-  const [role, setRole] = useState<UserRole>('Administrator');
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [session, setSession] = useState<UserSession>(() => createSessionForRole('Administrator'));
   const [activeView, setActiveView] = useState<string>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(mockNotifications);
@@ -35,13 +35,26 @@ export function App() {
 
   const handleLogout = () => {
     setIsAuthenticated(false);
+    setActiveView('dashboard');
+  };
+
+  const handleRoleSwitch = (nextRole: UserRole) => {
+    setSession(createSessionForRole(nextRole));
+    setActiveView('dashboard');
+  };
+
+  const handleSelectTower = (towerId: string) => {
+    setSession((prev) =>
+      prev.allowedTowers.includes(towerId) ? { ...prev, selectedTower: towerId } : prev
+    );
   };
 
   if (!isAuthenticated) {
     return (
       <LoginView
-        onLogin={(selectedRole) => {
-          setRole(selectedRole);
+        onLogin={(newSession) => {
+          setSession(newSession);
+          setActiveView('dashboard');
           setIsAuthenticated(true);
         }}
       />
@@ -51,7 +64,13 @@ export function App() {
   const renderActiveView = () => {
     switch (activeView) {
       case 'dashboard':
-        return <DashboardView onNavigate={(view) => setActiveView(view)} />;
+        return (
+          <DashboardView
+            onNavigate={(view) => setActiveView(view)}
+            session={session}
+            onSelectTower={handleSelectTower}
+          />
+        );
       case 'digital-twin':
         return <DigitalTwinView />;
       case 'cctv':
@@ -86,7 +105,13 @@ export function App() {
       case 'about':
         return <AboutView />;
       default:
-        return <DashboardView onNavigate={(view) => setActiveView(view)} />;
+        return (
+          <DashboardView
+            onNavigate={(view) => setActiveView(view)}
+            session={session}
+            onSelectTower={handleSelectTower}
+          />
+        );
     }
   };
 
@@ -96,8 +121,8 @@ export function App() {
       <Sidebar
         activeView={activeView}
         setActiveView={setActiveView}
-        role={role}
-        setRole={setRole}
+        session={session}
+        setRole={handleRoleSwitch}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
@@ -107,6 +132,8 @@ export function App() {
         <Header
           onMenuToggle={() => setIsSidebarOpen(true)}
           activeView={activeView}
+          session={session}
+          onSelectTower={handleSelectTower}
           notifications={notifications}
           onMarkNotificationRead={handleMarkNotificationRead}
           onLogout={handleLogout}
