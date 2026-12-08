@@ -1,12 +1,19 @@
-import { useState } from 'react';
-import type { UserRole, NotificationItem, UserSession } from './types';
-import { mockNotifications, createSessionForRole } from './data/mockData';
-import { Sidebar } from './components/layout/Sidebar';
+import { useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import type { NotificationItem, UserSession } from './types';
+import { mockNotifications } from './data/mockData';
+import { supabase } from './lib/supabase';
+import { getRouteForRole, loadTrustedUserSession } from './lib/auth';
+import { Sidebar, ROLE_ALLOWED_VIEWS } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { OrionBot } from './components/common/OrionBot';
 
 import { LoginView } from './views/LoginView';
-import { DashboardView } from './views/DashboardView';
+import { AdminDashboard } from './views/dashboards/AdminDashboard';
+import { ManagerDashboard } from './views/dashboards/ManagerDashboard';
+import { SecurityDashboard } from './views/dashboards/SecurityDashboard';
+import { ResidentDashboard } from './views/dashboards/ResidentDashboard';
+
 import { DigitalTwinView } from './views/DigitalTwinView';
 import { CCTVView } from './views/CCTVView';
 import { EmergencyView } from './views/EmergencyView';
@@ -21,11 +28,85 @@ import { SettingsView } from './views/SettingsView';
 import { AboutView } from './views/AboutView';
 
 export function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [session, setSession] = useState<UserSession>(() => createSessionForRole('Administrator'));
+  const [authLoading, setAuthLoading] = useState<boolean>(true);
+  const [session, setSession] = useState<UserSession | null>(null);
   const [activeView, setActiveView] = useState<string>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(mockNotifications);
+
+  const syncRouteToRole = (userSession: UserSession) => {
+    const expectedPath = getRouteForRole(userSession.dbRole);
+    if (window.location.pathname !== expectedPath) {
+      window.history.replaceState(null, '', expectedPath);
+    }
+  };
+
+  const refreshSession = async () => {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session?.user) {
+      setSession(null);
+      return;
+    }
+    const loaded = await loadTrustedUserSession(data.session.user.id, data.session.user.email);
+    if (loaded.session) {
+      setSession(loaded.session);
+      syncRouteToRole(loaded.session);
+    } else {
+      await supabase.auth.signOut();
+      setSession(null);
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+
+    const initAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!active) return;
+
+      if (data.session?.user) {
+        const loaded = await loadTrustedUserSession(data.session.user.id, data.session.user.email);
+        if (active && loaded.session) {
+          setSession(loaded.session);
+          syncRouteToRole(loaded.session);
+        } else if (active) {
+          await supabase.auth.signOut();
+          setSession(null);
+        }
+      }
+      if (active) setAuthLoading(false);
+    };
+
+    initAuth();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setSession(null);
+        setActiveView('dashboard');
+      }
+    });
+
+    // Guard browser back/forward navigation against unauthorized role paths
+    const handlePopState = () => {
+      if (session) {
+        syncRouteToRole(session);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
+  // Keep URL strictly locked to the authenticated user's database role
+  useEffect(() => {
+    if (session) {
+      syncRouteToRole(session);
+    }
+  }, [session?.dbRole]);
 
   const handleMarkNotificationRead = (id: string) => {
     setNotifications((prev) =>
@@ -33,44 +114,92 @@ export function App() {
     );
   };
 
-  const handleLogout = () => {
-    setIsAuthenticated(false);
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setSession(null);
     setActiveView('dashboard');
+    window.history.replaceState(null, '', '/login/admin');
   };
 
-  const handleRoleSwitch = (nextRole: UserRole) => {
-    setSession(createSessionForRole(nextRole));
-    setActiveView('dashboard');
+  const handleSelectTower = (towerCode: string) => {
+    setSession((prev) => {
+      if (!prev) return prev;
+      const matched = prev.towers.find((t) => t.code === towerCode);
+      if (!matched) return prev;
+      return {
+        ...prev,
+        selectedTower: matched.code,
+        selectedTowerId: matched.id,
+      };
+    });
   };
 
-  const handleSelectTower = (towerId: string) => {
-    setSession((prev) =>
-      prev.allowedTowers.includes(towerId) ? { ...prev, selectedTower: towerId } : prev
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-[#F4F7F6] flex flex-col items-center justify-center gap-3 text-slate-600 font-sans">
+        <Loader2 className="w-8 h-8 text-teal-600 animate-spin" />
+        <p className="text-xs font-medium">Verifying session & role permissions...</p>
+      </div>
     );
-  };
+  }
 
-  if (!isAuthenticated) {
+  if (!session) {
     return (
       <LoginView
         onLogin={(newSession) => {
           setSession(newSession);
           setActiveView('dashboard');
-          setIsAuthenticated(true);
+          syncRouteToRole(newSession);
         }}
       />
     );
   }
 
-  const renderActiveView = () => {
-    switch (activeView) {
-      case 'dashboard':
+  const allowedViews = ROLE_ALLOWED_VIEWS[session.role];
+  const safeActiveView = allowedViews.includes(activeView) ? activeView : 'dashboard';
+
+  const renderRoleDashboard = () => {
+    switch (session.dbRole) {
+      case 'admin':
         return (
-          <DashboardView
-            onNavigate={(view) => setActiveView(view)}
+          <AdminDashboard
             session={session}
             onSelectTower={handleSelectTower}
+            onNavigate={(view) => setActiveView(view)}
+            onRefreshSession={refreshSession}
           />
         );
+      case 'manager':
+        return (
+          <ManagerDashboard
+            session={session}
+            onSelectTower={handleSelectTower}
+            onNavigate={(view) => setActiveView(view)}
+          />
+        );
+      case 'security':
+        return (
+          <SecurityDashboard
+            session={session}
+            onSelectTower={handleSelectTower}
+            onNavigate={(view) => setActiveView(view)}
+          />
+        );
+      case 'resident':
+      default:
+        return (
+          <ResidentDashboard
+            session={session}
+            onNavigate={(view) => setActiveView(view)}
+          />
+        );
+    }
+  };
+
+  const renderActiveView = () => {
+    switch (safeActiveView) {
+      case 'dashboard':
+        return renderRoleDashboard();
       case 'digital-twin':
         return <DigitalTwinView />;
       case 'cctv':
@@ -105,13 +234,7 @@ export function App() {
       case 'about':
         return <AboutView />;
       default:
-        return (
-          <DashboardView
-            onNavigate={(view) => setActiveView(view)}
-            session={session}
-            onSelectTower={handleSelectTower}
-          />
-        );
+        return renderRoleDashboard();
     }
   };
 
@@ -119,10 +242,9 @@ export function App() {
     <div className="min-h-screen bg-[#F4F7F6] text-slate-900 flex font-sans">
       {/* Sidebar Navigation */}
       <Sidebar
-        activeView={activeView}
+        activeView={safeActiveView}
         setActiveView={setActiveView}
         session={session}
-        setRole={handleRoleSwitch}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
@@ -131,7 +253,7 @@ export function App() {
       <div className="flex-1 flex flex-col lg:pl-64 min-w-0">
         <Header
           onMenuToggle={() => setIsSidebarOpen(true)}
-          activeView={activeView}
+          activeView={safeActiveView}
           session={session}
           onSelectTower={handleSelectTower}
           notifications={notifications}

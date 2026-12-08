@@ -167,6 +167,89 @@ export interface NotificationItem {
   read: boolean;
 }
 
+export type DbRole = 'admin' | 'manager' | 'security' | 'resident';
+
+export interface TowerRecord {
+  id: string;
+  code: string;
+  name: string;
+  cluster: string;
+  building_id: string;
+  floors_count: number;
+  health_score: number;
+  status: 'Excellent' | 'Good' | 'Fair' | 'Critical';
+}
+
+export interface WingRecord {
+  id: string;
+  tower_id: string;
+  code: string;
+  name: string;
+}
+
+export interface UserAssignment {
+  id: string;
+  user_id: string;
+  tower_id: string;
+  wing_id: string | null;
+  unit_number: string | null;
+  tower?: TowerRecord;
+  wing?: WingRecord | null;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  full_name: string;
+  role: DbRole;
+}
+
+export interface SecurityIncident {
+  id: string;
+  tower_id: string;
+  title: string;
+  location: string;
+  severity: 'Info' | 'Warning' | 'Critical';
+  status: 'Active' | 'Investigating' | 'Resolved';
+  reported_by: string | null;
+  created_at: string;
+}
+
+export interface VisitorLog {
+  id: string;
+  tower_id: string;
+  visitor_name: string;
+  purpose: string;
+  host_unit: string;
+  badge_code: string;
+  status: 'Checked In' | 'Checked Out';
+  entry_time: string;
+  exit_time: string | null;
+}
+
+export interface ResidentNotice {
+  id: string;
+  tower_id: string;
+  wing_id: string | null;
+  title: string;
+  body: string;
+  category: 'General' | 'Maintenance' | 'Safety' | 'Utility';
+  published_at: string;
+}
+
+export interface ServiceRequest {
+  id: string;
+  tower_id: string;
+  wing_id: string | null;
+  resident_user_id: string;
+  unit_number: string;
+  category: 'Electrical' | 'Plumbing' | 'Cleaning' | 'Security' | 'Parking' | 'Lift' | 'Other';
+  description: string;
+  priority: 'Low' | 'Medium' | 'High' | 'Critical';
+  status: 'Registered' | 'In Progress' | 'Resolved';
+  created_at: string;
+}
+
 export interface TowerInfo {
   id: string;
   cluster: 'A' | 'B';
@@ -182,11 +265,14 @@ export interface TowerInfo {
 }
 
 export interface UserSession {
+  userId: string;
+  dbRole: DbRole;
   role: UserRole;
   name: string;
   email: string;
-  assignedCluster?: 'A' | 'B' | 'ALL';
-  allowedTowers: string[];
-  selectedTower: string;
+  towers: TowerRecord[];
+  assignments: UserAssignment[];
+  selectedTower: string; // tower code, e.g. 'A1'
+  selectedTowerId: string; // tower uuid
   unitNumber?: string;
 }

@@ -25,12 +25,11 @@ interface SidebarProps {
   activeView: string;
   setActiveView: (view: string) => void;
   session: UserSession;
-  setRole: (role: UserRole) => void;
   isOpen: boolean;
   onClose: () => void;
 }
 
-const ROLE_ALLOWED_VIEWS: Record<UserRole, string[]> = {
+export const ROLE_ALLOWED_VIEWS: Record<UserRole, string[]> = {
   Administrator: [
     'dashboard', 'digital-twin', 'cctv', 'emergency', 'energy', 'attendance',
     'parking', 'complaints', 'waste', 'maintenance', 'analytics', 'ai-assistant', 'settings', 'about',
@@ -51,7 +50,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeView,
   setActiveView,
   session,
-  setRole,
   isOpen,
   onClose,
 }) => {
@@ -159,31 +157,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           </div>
 
-          {/* User profile dropdown / info */}
+          {/* User profile info (Verified DB Role — no client-side role switching) */}
           <div className="pt-1 flex items-center justify-between">
-            <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 font-bold text-xs">
+            <div className="flex items-center space-x-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 font-bold text-xs shrink-0">
                 <User className="w-4 h-4" />
               </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-900 leading-tight">{session.name}</p>
-                <p className="text-[10px] text-slate-500">
-                  {role} · {session.allowedTowers.length > 1 ? `${session.allowedTowers.length} Towers` : `Tower ${session.selectedTower}`}
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-900 leading-tight truncate">{session.name}</p>
+                <p className="text-[10px] text-slate-500 truncate">
+                  {role} · {session.towers.length > 1 ? `${session.towers.length} Towers` : session.selectedTower ? `Tower ${session.selectedTower}` : 'No Tower'}
                 </p>
               </div>
             </div>
-            
-            {/* Quick role toggle */}
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value as UserRole)}
-              className="bg-white text-[11px] text-slate-700 border border-slate-200 rounded px-2 py-1 outline-none focus:border-teal-600 cursor-pointer"
-            >
-              <option value="Administrator">Admin</option>
-              <option value="Facility Manager">Manager</option>
-              <option value="Security">Security</option>
-              <option value="Resident">Resident</option>
-            </select>
           </div>
         </div>
       </aside>

@@ -88,7 +88,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Right section */}
       <div className="flex items-center space-x-3 lg:space-x-4">
         {/* Tower Scope Switcher / Badge */}
-        {session.allowedTowers.length > 1 ? (
+        {session.towers.length > 1 ? (
           <div className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
             <Building2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
             <select
@@ -97,20 +97,25 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label="Active Tower"
               className="bg-transparent text-slate-800 font-semibold outline-none cursor-pointer"
             >
-              {session.allowedTowers.map((tId) => (
-                <option key={tId} value={tId}>
-                  Tower {tId}
+              {session.towers.map((t) => (
+                <option key={t.id} value={t.code}>
+                  Tower {t.code}
                 </option>
               ))}
             </select>
           </div>
-        ) : (
+        ) : session.towers.length === 1 ? (
           <div className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">
             <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
             <span>
               Tower {session.selectedTower}
               {session.unitNumber ? ` · ${session.unitNumber}` : ' Only'}
             </span>
+          </div>
+        ) : (
+          <div className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-600">
+            <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <span>No Tower Assigned</span>
           </div>
         )}
 

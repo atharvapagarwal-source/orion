@@ -13,8 +13,6 @@ import type {
   MaintenanceEquipment,
   NotificationItem,
   TowerInfo,
-  UserRole,
-  UserSession,
 } from '../types';
 
 export const mockBuildingData: Building = {
@@ -316,51 +314,3 @@ export const mockTowers: TowerInfo[] = [
     securityStatus: 'Secured',
   },
 ];
-
-export function createSessionForRole(
-  role: UserRole,
-  options?: { cluster?: 'A' | 'B'; towerId?: string; unitNumber?: string; email?: string }
-): UserSession {
-  if (role === 'Administrator') {
-    return {
-      role,
-      name: 'Owner / Admin',
-      email: options?.email || 'owner@orion.smartbuilding.edu',
-      assignedCluster: 'ALL',
-      allowedTowers: mockTowers.map((t) => t.id),
-      selectedTower: options?.towerId || 'A1',
-    };
-  }
-  if (role === 'Facility Manager') {
-    const cluster = options?.cluster || 'A';
-    const clusterTowers = mockTowers.filter((t) => t.cluster === cluster).map((t) => t.id);
-    return {
-      role,
-      name: `Cluster ${cluster} Manager`,
-      email: options?.email || `manager.${cluster.toLowerCase()}@orion.smartbuilding.edu`,
-      assignedCluster: cluster,
-      allowedTowers: clusterTowers,
-      selectedTower: options?.towerId && clusterTowers.includes(options.towerId) ? options.towerId : clusterTowers[0],
-    };
-  }
-  if (role === 'Security') {
-    const towerId = options?.towerId || 'A1';
-    return {
-      role,
-      name: `Security Desk (${towerId})`,
-      email: options?.email || `security.${towerId.toLowerCase()}@orion.smartbuilding.edu`,
-      allowedTowers: [towerId],
-      selectedTower: towerId,
-    };
-  }
-  const towerId = options?.towerId || 'A1';
-  const unitNumber = options?.unitNumber || `${towerId}-302`;
-  return {
-    role: 'Resident',
-    name: `Resident (${unitNumber})`,
-    email: options?.email || `resident.${unitNumber.toLowerCase()}@orion.smartbuilding.edu`,
-    allowedTowers: [towerId],
-    selectedTower: towerId,
-    unitNumber,
-  };
-}

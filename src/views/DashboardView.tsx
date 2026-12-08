@@ -36,7 +36,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   session,
   onSelectTower,
 }) => {
-  const accessibleTowers = mockTowers.filter((t) => session.allowedTowers.includes(t.id));
+  const towerCodes = session.towers.map((t) => t.code);
+  const accessibleTowers = mockTowers.filter((t) => towerCodes.includes(t.id));
   const activeTower =
     accessibleTowers.find((t) => t.id === session.selectedTower) || accessibleTowers[0];
   const [selectedInsight, setSelectedInsight] = useState<AIInsight | null>(null);
@@ -307,12 +308,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             <p className="text-xs lg:text-sm text-slate-500 max-w-2xl">
               {session.role === 'Administrator'
-                ? `Owner Portfolio View: Full access across all ${accessibleTowers.length} towers (${session.allowedTowers.join(', ')}).`
+                ? `Owner Portfolio View: Full access across all ${accessibleTowers.length} towers (${towerCodes.join(', ')}).`
                 : session.role === 'Facility Manager'
-                ? `Cluster ${session.assignedCluster} Operations: Managing towers ${session.allowedTowers.join(', ')}.`
+                ? `Manager Operations: Assigned towers ${towerCodes.join(', ')}.`
                 : session.role === 'Security'
                 ? `Security Desk Scope: Locked to Tower ${session.selectedTower} surveillance & gate telemetry.`
-                : `Resident Scope: Tower ${session.selectedTower} · Unit ${session.unitNumber}.`}
+                : `Resident Scope: Tower ${session.selectedTower} · Unit ${session.unitNumber || 'Assigned'}.`}
             </p>
           </div>
 
@@ -374,7 +375,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {session.role === 'Administrator'
                 ? 'All Towers Portfolio (Owner Access)'
                 : session.role === 'Facility Manager'
-                ? `Cluster ${session.assignedCluster} Assigned Towers`
+                ? 'Assigned Towers'
                 : 'Your Assigned Tower Scope'}
             </h3>
           </div>
