@@ -275,4 +275,5 @@ export interface UserSession {
   selectedTower: string; // tower code, e.g. 'A1'
   selectedTowerId: string; // tower uuid
   unitNumber?: string;
+  isLocalDemo?: boolean;
 }

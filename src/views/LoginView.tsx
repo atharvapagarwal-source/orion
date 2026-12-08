@@ -12,9 +12,11 @@ import {
   AlertCircle,
   Loader2,
   Database,
+  FlaskConical,
 } from 'lucide-react';
 import type { DbRole, UserSession } from '../types';
 import { signInWithPortal } from '../lib/auth';
+import { getDemoCredentialsForRole, isDemoLoginEnabled } from '../lib/demoAuth';
 
 interface LoginViewProps {
   onLogin: (session: UserSession) => void;
@@ -109,6 +111,8 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin, initialPortal }) 
 
   const config = PORTAL_CONFIG[portal];
   const PortalIcon = config.icon;
+  const demoEnabled = isDemoLoginEnabled();
+  const demoCreds = getDemoCredentialsForRole(portal);
 
   useEffect(() => {
     const targetPath = `/login/${portal}`;
@@ -123,16 +127,25 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin, initialPortal }) 
     setSchemaMissing(false);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const performLogin = async (loginEmail: string, loginPassword: string, isDemoAttempt = false) => {
     setErrorMsg(null);
     setSchemaMissing(false);
     setSubmitting(true);
 
     try {
-      const result = await signInWithPortal(email, password, portal);
+      const result = await signInWithPortal(loginEmail, loginPassword, portal);
       if (result.error || !result.session) {
-        setErrorMsg(result.error || 'Authentication failed.');
+        if (
+          isDemoAttempt &&
+          result.error &&
+          result.error.toLowerCase().includes('invalid login credentials')
+        ) {
+          setErrorMsg(
+            `Demo account "${loginEmail}" is not yet provisioned in Supabase Auth (or its password does not match VITE_DEMO_${portal.toUpperCase()}_PASSWORD in .env.local). Create this demo user in Supabase Dashboard → Authentication → Users and run supabase/seed_demo_users.sql.`
+          );
+        } else {
+          setErrorMsg(result.error || 'Authentication failed.');
+        }
         setSchemaMissing(!!result.schemaMissing);
         return;
       }
@@ -140,6 +153,17 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin, initialPortal }) 
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await performLogin(email, password, false);
+  };
+
+  const handleDemoLogin = async () => {
+    if (!demoEnabled || !demoCreds) return;
+    setEmail(demoCreds.email);
+    await performLogin(demoCreds.email, demoCreds.password, true);
   };
 
   return (
@@ -267,7 +291,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin, initialPortal }) 
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  App Login Password
+                </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   <input
@@ -276,7 +302,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin, initialPortal }) 
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-teal-600 focus:bg-white"
-                    placeholder="Enter your Supabase account password"
+                    placeholder="Enter your app login password"
                     autoComplete="current-password"
                   />
                 </div>
@@ -299,6 +325,34 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin, initialPortal }) 
                   </>
                 )}
               </button>
+
+              {demoEnabled && (
+                <div className="mt-4 pt-4 border-t border-slate-200 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
+                      <FlaskConical className="w-3.5 h-3.5" />
+                      <span>Demo login — local testing only</span>
+                    </span>
+                  </div>
+
+                  {demoCreds ? (
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={handleDemoLogin}
+                      className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold text-xs flex items-center justify-between transition-colors disabled:opacity-60"
+                    >
+                      <span>Sign in as Demo {portal.charAt(0).toUpperCase() + portal.slice(1)}</span>
+                      <span className="font-mono text-[11px] text-slate-600">{demoCreds.email}</span>
+                    </button>
+                  ) : (
+                    <p className="text-[11px] text-slate-500">
+                      Set <code>VITE_DEMO_{portal.toUpperCase()}_EMAIL</code> and{' '}
+                      <code>VITE_DEMO_{portal.toUpperCase()}_PASSWORD</code> in <code>.env.local</code> to enable one-click demo login for this role.
+                    </p>
+                  )}
+                </div>
+              )}
             </form>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { buildLocalDevDemoSession, isDemoLoginEnabled, matchDemoAccount } from './demoAuth';
 import type {
   DbRole,
   TowerRecord,
@@ -136,31 +137,62 @@ export async function signInWithPortal(
   password: string,
   expectedRole?: DbRole
 ): Promise<{ session: UserSession | null; error?: string; schemaMissing?: boolean }> {
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: email.trim(),
-    password,
-  });
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
 
-  if (error || !data.user) {
-    return { session: null, error: error?.message || 'Authentication failed.' };
-  }
+    if (error || !data.user) {
+      // Local dev-only demo fallback if Supabase is unreachable or demo user isn't seeded yet
+      if (isDemoLoginEnabled()) {
+        const matchedRole = matchDemoAccount(email, password);
+        if (matchedRole) {
+          if (expectedRole && matchedRole !== expectedRole) {
+            return {
+              session: null,
+              error: `Access denied for the ${expectedRole.toUpperCase()} portal. This demo account is for "${matchedRole}". Please use the ${matchedRole} tab.`,
+            };
+          }
+          return { session: buildLocalDevDemoSession(matchedRole, email.trim()) };
+        }
+      }
+      return { session: null, error: error?.message || 'Authentication failed.' };
+    }
 
-  const loaded = await loadTrustedUserSession(data.user.id, data.user.email);
-  if (!loaded.session) {
-    // Sign out if profile/schema isn't ready so session doesn't linger in an invalid state
-    await supabase.auth.signOut();
+    const loaded = await loadTrustedUserSession(data.user.id, data.user.email);
+    if (!loaded.session) {
+      await supabase.auth.signOut();
+      return loaded;
+    }
+
+    // Enforce that UI-selected role cannot impersonate a different database role
+    if (expectedRole && loaded.session.dbRole !== expectedRole) {
+      const actualRole = loaded.session.dbRole;
+      await supabase.auth.signOut();
+      return {
+        session: null,
+        error: `Access denied for the ${expectedRole.toUpperCase()} portal. Your database account role is "${actualRole}". Please sign in using the ${actualRole} portal.`,
+      };
+    }
+
     return loaded;
-  }
-
-  // Enforce that UI-selected role cannot impersonate a different database role
-  if (expectedRole && loaded.session.dbRole !== expectedRole) {
-    const actualRole = loaded.session.dbRole;
-    await supabase.auth.signOut();
+  } catch (err) {
+    if (isDemoLoginEnabled()) {
+      const matchedRole = matchDemoAccount(email, password);
+      if (matchedRole) {
+        if (expectedRole && matchedRole !== expectedRole) {
+          return {
+            session: null,
+            error: `Access denied for the ${expectedRole.toUpperCase()} portal. This demo account is for "${matchedRole}". Please use the ${matchedRole} tab.`,
+          };
+        }
+        return { session: buildLocalDevDemoSession(matchedRole, email.trim()) };
+      }
+    }
     return {
       session: null,
-      error: `Access denied for the ${expectedRole.toUpperCase()} portal. Your database account role is "${actualRole}". Please sign in using the ${actualRole} portal.`,
+      error: err instanceof Error ? err.message : 'Network error during sign in.',
     };
   }
-
-  return loaded;
 }

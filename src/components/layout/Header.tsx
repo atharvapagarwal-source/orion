@@ -87,6 +87,12 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Right section */}
       <div className="flex items-center space-x-3 lg:space-x-4">
+        {session.isLocalDemo && (
+          <div className="hidden sm:flex items-center px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">
+            Local Demo (Offline)
+          </div>
+        )}
+
         {/* Tower Scope Switcher / Badge */}
         {session.towers.length > 1 ? (
           <div className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">

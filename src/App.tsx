@@ -4,6 +4,7 @@ import type { NotificationItem, UserSession } from './types';
 import { mockNotifications } from './data/mockData';
 import { supabase } from './lib/supabase';
 import { getRouteForRole, loadTrustedUserSession } from './lib/auth';
+import { isDemoLoginEnabled } from './lib/demoAuth';
 import { Sidebar, ROLE_ALLOWED_VIEWS } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { OrionBot } from './components/common/OrionBot';
@@ -61,19 +62,41 @@ export function App() {
     let active = true;
 
     const initAuth = async () => {
-      const { data } = await supabase.auth.getSession();
-      if (!active) return;
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!active) return;
 
-      if (data.session?.user) {
-        const loaded = await loadTrustedUserSession(data.session.user.id, data.session.user.email);
-        if (active && loaded.session) {
-          setSession(loaded.session);
-          syncRouteToRole(loaded.session);
-        } else if (active) {
-          await supabase.auth.signOut();
-          setSession(null);
+        if (data.session?.user) {
+          const loaded = await loadTrustedUserSession(data.session.user.id, data.session.user.email);
+          if (active && loaded.session) {
+            setSession(loaded.session);
+            syncRouteToRole(loaded.session);
+            if (active) setAuthLoading(false);
+            return;
+          } else if (active) {
+            await supabase.auth.signOut();
+          }
+        }
+      } catch {
+        // Ignore network errors during initial session check
+      }
+
+      // Restore local dev-only demo session if enabled
+      if (active && isDemoLoginEnabled()) {
+        const raw = sessionStorage.getItem('orion_local_demo_session');
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw) as UserSession;
+            if (parsed?.isLocalDemo) {
+              setSession(parsed);
+              syncRouteToRole(parsed);
+            }
+          } catch {
+            sessionStorage.removeItem('orion_local_demo_session');
+          }
         }
       }
+
       if (active) setAuthLoading(false);
     };
 
@@ -115,7 +138,12 @@ export function App() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    sessionStorage.removeItem('orion_local_demo_session');
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // Ignore network errors when signing out of offline demo mode
+    }
     setSession(null);
     setActiveView('dashboard');
     window.history.replaceState(null, '', '/login/admin');
@@ -147,6 +175,11 @@ export function App() {
     return (
       <LoginView
         onLogin={(newSession) => {
+          if (newSession.isLocalDemo && isDemoLoginEnabled()) {
+            sessionStorage.setItem('orion_local_demo_session', JSON.stringify(newSession));
+          } else {
+            sessionStorage.removeItem('orion_local_demo_session');
+          }
           setSession(newSession);
           setActiveView('dashboard');
           syncRouteToRole(newSession);

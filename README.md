@@ -93,6 +93,28 @@ npm run dev
 
 ---
 
+## Temporary Demo Login (Local Testing Only)
+
+To test **Admin**, **Manager**, **Security**, and **Resident** without using your personal Supabase account password:
+
+1. **Apply Database Schema & Demo Seeds** in your Supabase SQL Editor:
+   - `supabase/migrations/001_rbac_multi_tower.sql`
+   - `supabase/seed.sql`
+2. **Create the 4 Demo Auth Users** in **Supabase Dashboard → Authentication → Users** using the demo emails configured in `.env.local` (e.g. `demo.admin@orion.local`, `demo.manager@orion.local`, `demo.security@orion.local`, `demo.resident@orion.local`).
+3. **Assign Roles & Tower/Wing Scopes** by running `supabase/seed_demo_users.sql` in the Supabase SQL Editor.
+4. **Configure `.env.local`** (see `.env.example` for variable names; `.env.local` is ignored by Git):
+   - Set `VITE_ENABLE_DEMO_LOGIN=true`
+   - Set `VITE_DEMO_<ROLE>_EMAIL` and `VITE_DEMO_<ROLE>_PASSWORD` for each role.
+5. **Sign In:** Open `/login/admin`, `/login/manager`, `/login/security`, or `/login/resident` and click **Sign in as Demo &lt;Role&gt;** under the **"Demo login — local testing only"** banner.
+
+> **Production Safety:** `isDemoLoginEnabled()` in `src/lib/demoAuth.ts` checks `import.meta.env.DEV && !import.meta.env.PROD`, so demo login fails closed and is completely disabled in production builds.
+
+### Removing Temporary Demo Accounts
+1. Set `VITE_ENABLE_DEMO_LOGIN=false` (or remove the `VITE_DEMO_*` lines from `.env.local`).
+2. Run the cleanup query at the bottom of `supabase/seed_demo_users.sql` in Supabase to delete the demo users from `auth.users`.
+
+---
+
 ## Available Scripts
 
 | Command | Description |
