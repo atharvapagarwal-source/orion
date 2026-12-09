@@ -13,9 +13,13 @@ import { Badge } from '../components/common/Badge';
 
 interface ComplaintsViewProps {
   session?: UserSession;
+  focusedRequestId?: string | null;
 }
 
-export const ComplaintsView: React.FC<ComplaintsViewProps> = ({ session }) => {
+export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
+  session,
+  focusedRequestId = null,
+}) => {
   const activeTower =
     session?.towers.find((t) => t.code === session.selectedTower) || session?.towers[0];
   const noTowerAssigned = !!session && session.towers.length === 0;
@@ -324,9 +328,25 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({ session }) => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {filtered.map((cmp) => (
-                  <tr key={cmp.id} className="hover:bg-slate-100 transition-colors">
-                    <td className="p-3 font-mono font-bold text-teal-600">{cmp.unit_number}</td>
+                {filtered.map((cmp) => {
+                  const isFocused = !!focusedRequestId && cmp.id === focusedRequestId;
+                  return (
+                  <tr
+                    key={cmp.id}
+                    className={`transition-colors ${
+                      isFocused
+                        ? 'bg-amber-50/80 ring-1 ring-inset ring-amber-300'
+                        : 'hover:bg-slate-100'
+                    }`}
+                  >
+                    <td className="p-3 font-mono font-bold text-teal-600">
+                      <span>{cmp.unit_number}</span>
+                      {isFocused && (
+                        <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">
+                          Selected
+                        </span>
+                      )}
+                    </td>
                     <td className="p-3 text-slate-800 font-medium">{cmp.category}</td>
                     <td className="p-3 text-slate-600 max-w-xs">{cmp.description}</td>
                     <td className="p-3">
@@ -373,7 +393,8 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({ session }) => {
                       {cmp.created_at.slice(0, 10)}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

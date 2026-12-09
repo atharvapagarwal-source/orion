@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Bell, X, ArrowRight } from 'lucide-react';
 import type { NotificationItem, UserSession } from './types';
 import { mockNotifications } from './data/mockData';
 import { supabase } from './lib/supabase';
 import { getRouteForRole, loadTrustedUserSession } from './lib/auth';
 import { fetchAvailableEnergyDates } from './lib/energyService';
+import {
+  fetchUserNotifications,
+  markAllNotificationsAsRead,
+  markNotificationAsRead,
+  subscribeToUserNotifications,
+} from './lib/notifications';
 import { Sidebar, ROLE_ALLOWED_VIEWS } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { OrionBot } from './components/common/OrionBot';
@@ -35,7 +41,9 @@ export function App() {
   sessionRef.current = session;
   const [activeView, setActiveView] = useState<string>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(mockNotifications);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [toastNotification, setToastNotification] = useState<NotificationItem | null>(null);
+  const [focusedRequestId, setFocusedRequestId] = useState<string | null>(null);
   const [selectedDataDate, setSelectedDataDate] = useState<string>('');
   const [availableEnergyDates, setAvailableEnergyDates] = useState<string[]>([]);
   const [energyDatesError, setEnergyDatesError] = useState<string | null>(null);
@@ -191,10 +199,92 @@ export function App() {
     };
   }, [session?.userId, session?.isLocalDemo, activeTowerBuildingId]);
 
-  const handleMarkNotificationRead = (id: string) => {
+  // Load persistent notifications & subscribe to Realtime for real authenticated users.
+  // Keep local demo notifications strictly separate.
+  useEffect(() => {
+    if (!session) {
+      setNotifications([]);
+      setToastNotification(null);
+      setFocusedRequestId(null);
+      return;
+    }
+
+    if (session.isLocalDemo) {
+      setNotifications(mockNotifications);
+      setToastNotification(null);
+      return;
+    }
+
+    let cancelled = false;
+    setNotifications([]);
+    setToastNotification(null);
+
+    fetchUserNotifications(session.userId)
+      .then((items) => {
+        if (!cancelled) setNotifications(items);
+      })
+      .catch(() => {
+        if (!cancelled) setNotifications([]);
+      });
+
+    const unsubscribe = subscribeToUserNotifications(session.userId, (newItem) => {
+      if (cancelled) return;
+      setNotifications((prev) => {
+        if (prev.some((n) => n.id === newItem.id)) return prev;
+        return [newItem, ...prev];
+      });
+      setToastNotification(newItem);
+    });
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [session?.userId, session?.isLocalDemo]);
+
+  const handleMarkNotificationRead = async (id: string) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
+    if (session && !session.isLocalDemo) {
+      try {
+        await markNotificationAsRead(id, session.userId);
+      } catch {
+        // Keep UI responsive; DB error is non-fatal here
+      }
+    }
+  };
+
+  const handleMarkAllNotificationsRead = async () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    if (session && !session.isLocalDemo) {
+      try {
+        await markAllNotificationsAsRead(session.userId);
+      } catch {
+        // Non-fatal
+      }
+    }
+  };
+
+  const handleNotificationClick = async (item: NotificationItem) => {
+    if (!item.read) {
+      await handleMarkNotificationRead(item.id);
+    }
+    setToastNotification((curr) => (curr?.id === item.id ? null : curr));
+
+    if (item.towerId && session) {
+      const targetTower = session.towers.find((t) => t.id === item.towerId);
+      if (targetTower) {
+        handleSelectTower(targetTower.code);
+      }
+    }
+
+    if (item.serviceRequestId) {
+      setFocusedRequestId(item.serviceRequestId);
+      setActiveView('complaints');
+    } else if (item.module.toLowerCase().includes('complaint')) {
+      setActiveView('complaints');
+    }
   };
 
   const handleLogout = async () => {
@@ -205,6 +295,9 @@ export function App() {
       // Ignore network errors when signing out of offline demo mode
     }
     setSession(null);
+    setNotifications([]);
+    setToastNotification(null);
+    setFocusedRequestId(null);
     setActiveView('dashboard');
     window.history.replaceState(null, '', '/login/admin');
   };
@@ -326,7 +419,7 @@ export function App() {
       case 'parking':
         return <ParkingView />;
       case 'complaints':
-        return <ComplaintsView session={session} />;
+        return <ComplaintsView session={session} focusedRequestId={focusedRequestId} />;
       case 'waste':
         return <WasteView />;
       case 'maintenance':
@@ -379,6 +472,8 @@ export function App() {
           onSelectTower={handleSelectTower}
           notifications={notifications}
           onMarkNotificationRead={handleMarkNotificationRead}
+          onNotificationClick={handleNotificationClick}
+          onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
           onLogout={handleLogout}
         />
 
@@ -386,6 +481,42 @@ export function App() {
           {renderActiveView()}
         </main>
       </div>
+
+      {/* Live In-App Complaint Notification Popup */}
+      {toastNotification && !session.isLocalDemo && (
+        <div className="fixed top-20 right-4 sm:right-6 z-50 w-80 sm:w-96 bg-white border border-teal-300 rounded-2xl shadow-2xl p-4 space-y-2.5 animate-fade-in">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">
+                <Bell className="w-4 h-4" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-slate-900">{toastNotification.title}</h4>
+                <span className="text-[10px] font-mono text-slate-400">{toastNotification.timestamp}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToastNotification(null)}
+              className="text-slate-400 hover:text-slate-700 p-1"
+              aria-label="Dismiss notification"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <p className="text-xs text-slate-600 leading-relaxed">{toastNotification.description}</p>
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => handleNotificationClick(toastNotification)}
+              className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold inline-flex items-center gap-1"
+            >
+              <span>Open Complaint</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Floating ORION AI Assistant Widget */}
       <OrionBot userName={session.name} />

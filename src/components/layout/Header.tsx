@@ -21,6 +21,8 @@ interface HeaderProps {
   onSelectTower: (towerId: string) => void;
   notifications: NotificationItem[];
   onMarkNotificationRead: (id: string) => void;
+  onNotificationClick?: (item: NotificationItem) => void;
+  onMarkAllNotificationsRead?: () => void;
   onLogout: () => void;
 }
 
@@ -48,6 +50,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectTower,
   notifications,
   onMarkNotificationRead,
+  onNotificationClick,
+  onMarkAllNotificationsRead,
   onLogout,
 }) => {
   const [showNotifications, setShowNotifications] = useState(false);
@@ -176,12 +180,23 @@ export const Header: React.FC<HeaderProps> = ({
                     {unreadCount} new
                   </span>
                 </div>
-                <button
-                  onClick={() => setShowNotifications(false)}
-                  className="text-slate-400 hover:text-slate-700"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                <div className="flex items-center space-x-2">
+                  {unreadCount > 0 && onMarkAllNotificationsRead && (
+                    <button
+                      type="button"
+                      onClick={onMarkAllNotificationsRead}
+                      className="text-[11px] font-semibold text-teal-700 hover:underline"
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setShowNotifications(false)}
+                    className="text-slate-400 hover:text-slate-700"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
@@ -191,7 +206,14 @@ export const Header: React.FC<HeaderProps> = ({
                   notifications.map((item) => (
                     <div
                       key={item.id}
-                      onClick={() => onMarkNotificationRead(item.id)}
+                      onClick={() => {
+                        if (onNotificationClick) {
+                          onNotificationClick(item);
+                          setShowNotifications(false);
+                        } else {
+                          onMarkNotificationRead(item.id);
+                        }
+                      }}
                       className={`p-3 text-xs flex items-start space-x-3 cursor-pointer hover:bg-slate-50 transition-colors ${
                         !item.read ? 'bg-teal-50/40' : ''
                       }`}

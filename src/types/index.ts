@@ -165,6 +165,19 @@ export interface NotificationItem {
   severity: 'warning' | 'info' | 'success' | 'danger';
   module: string;
   read: boolean;
+  towerId?: string;
+  serviceRequestId?: string;
+}
+
+export interface DbNotificationRow {
+  id: string;
+  recipient_user_id: string;
+  tower_id: string;
+  service_request_id: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
 }
 
 export type DbRole = 'admin' | 'manager' | 'security' | 'resident';
