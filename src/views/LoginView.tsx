@@ -132,7 +132,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin, initialPortal }) 
     setSubmitting(true);
 
     try {
-      const result = await signInWithPortal(email, password, portal);
+      const result = await signInWithPortal(email, password);
       if (result.error || !result.session) {
         setErrorMsg(result.error || 'Authentication failed.');
         setSchemaMissing(!!result.schemaMissing);

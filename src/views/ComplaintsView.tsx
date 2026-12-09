@@ -1,13 +1,31 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  CheckCircle2,
+  AlertCircle,
+  MessageSquareWarning,
 } from 'lucide-react';
-import { mockComplaints } from '../data/mockData';
+import { supabase } from '../lib/supabase';
+import { DEMO_SERVICE_REQUESTS } from '../lib/demoAuth';
+import type { ServiceRequest, UserSession } from '../types';
 import { Badge } from '../components/common/Badge';
 
-export const ComplaintsView: React.FC = () => {
-  const [complaints] = useState(mockComplaints);
+interface ComplaintsViewProps {
+  session?: UserSession;
+}
+
+export const ComplaintsView: React.FC<ComplaintsViewProps> = ({ session }) => {
+  const activeTower =
+    session?.towers.find((t) => t.code === session.selectedTower) || session?.towers[0];
+  const noTowerAssigned = !!session && session.towers.length === 0;
+  const isStaff =
+    !session || session.dbRole === 'admin' || session.dbRole === 'manager' || session.dbRole === 'security';
+
+  const [requests, setRequests] = useState<ServiceRequest[]>([]);
+  const [loading, setLoading] = useState<boolean>(!!session && !session.isLocalDemo);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
   const [aiInputText, setAiInputText] = useState('Water is leaking from the ceiling in Floor 3 corridor.');
   const [aiOutput, setAiOutput] = useState<{ category: string; priority: string; confidence: number } | null>({
     category: 'Plumbing',
@@ -17,6 +35,50 @@ export const ComplaintsView: React.FC = () => {
 
   const [filterCategory, setFilterCategory] = useState('All');
   const [filterStatus, setFilterStatus] = useState('All');
+
+  const loadComplaints = async () => {
+    if (!activeTower) {
+      setRequests([]);
+      setLoading(false);
+      return;
+    }
+
+    if (session?.isLocalDemo) {
+      const demoFiltered =
+        session.dbRole === 'resident'
+          ? DEMO_SERVICE_REQUESTS.filter(
+              (r) => r.resident_user_id === session.userId && r.tower_id === activeTower.id
+            )
+          : DEMO_SERVICE_REQUESTS.filter((r) => r.tower_id === activeTower.id);
+      setRequests(demoFiltered);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    let query = supabase
+      .from('service_requests')
+      .select('*')
+      .eq('tower_id', activeTower.id)
+      .order('created_at', { ascending: false });
+
+    if (session?.dbRole === 'resident') {
+      query = query.eq('resident_user_id', session.userId);
+    }
+
+    const { data, error } = await query;
+    if (error) {
+      setFeedback({ type: 'error', text: error.message });
+      setRequests([]);
+    } else {
+      setRequests((data || []) as ServiceRequest[]);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    loadComplaints();
+  }, [activeTower?.id, session?.userId, session?.isLocalDemo]);
 
   const handleClassifyAI = () => {
     const text = aiInputText.toLowerCase();
@@ -40,53 +102,112 @@ export const ComplaintsView: React.FC = () => {
       category = 'Cleaning';
       priority = 'Low';
       confidence = 92;
+    } else if (text.includes('gate') || text.includes('security') || text.includes('door') || text.includes('badge')) {
+      category = 'Security';
+      priority = 'High';
+      confidence = 95;
     }
 
     setAiOutput({ category, priority, confidence });
   };
 
-  const filtered = complaints.filter((c) => {
+  const handleUpdateStatus = async (id: string, nextStatus: ServiceRequest['status']) => {
+    setFeedback(null);
+    if (session?.isLocalDemo) {
+      setFeedback({
+        type: 'error',
+        text: 'DEMO MODE (Read-Only): Updating complaint status is disabled in public demo mode.',
+      });
+      return;
+    }
+    if (!isStaff || !activeTower) return;
+
+    const { error } = await supabase
+      .from('service_requests')
+      .update({ status: nextStatus })
+      .eq('id', id)
+      .eq('tower_id', activeTower.id);
+
+    if (error) {
+      setFeedback({ type: 'error', text: error.message });
+      return;
+    }
+
+    setFeedback({ type: 'success', text: `Complaint status updated to "${nextStatus}".` });
+    await loadComplaints();
+  };
+
+  if (noTowerAssigned) {
+    return (
+      <div className="glass-panel rounded-2xl p-10 border border-slate-200 text-center space-y-3">
+        <MessageSquareWarning className="w-10 h-10 text-slate-400 mx-auto" />
+        <h2 className="text-lg font-bold font-display text-slate-900">No Tower Assigned</h2>
+        <p className="text-xs text-slate-500 max-w-md mx-auto">
+          Complaints and service requests are scoped to your assigned tower(s).
+        </p>
+      </div>
+    );
+  }
+
+  const filtered = requests.filter((c) => {
     const catMatch = filterCategory === 'All' || c.category === filterCategory;
     const statMatch = filterStatus === 'All' || c.status === filterStatus;
     return catMatch && statMatch;
   });
 
+  const registeredCount = requests.filter((r) => r.status === 'Registered').length;
+  const inProgressCount = requests.filter((r) => r.status === 'In Progress').length;
+  const resolvedCount = requests.filter((r) => r.status === 'Resolved').length;
+
   return (
     <div className="space-y-6">
-      {/* 5 Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="glass-panel p-4 rounded-2xl border border-slate-200">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Complaints</span>
-          <div className="text-2xl font-bold font-display text-slate-900 mt-1">48</div>
-          <span className="text-[11px] text-slate-500">Recorded YTD</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Total ({activeTower?.code || 'Scope'})
+          </span>
+          <div className="text-2xl font-bold font-display text-slate-900 mt-1">{requests.length}</div>
+          <span className="text-[11px] text-slate-500">Scoped to assigned tower</span>
         </div>
 
         <div className="glass-panel p-4 rounded-2xl border border-sky-200 bg-sky-50">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-700">Registered</span>
-          <div className="text-2xl font-bold font-display text-slate-900 mt-1">18</div>
+          <div className="text-2xl font-bold font-display text-slate-900 mt-1">{registeredCount}</div>
           <span className="text-[11px] text-sky-700 font-semibold">New Ticket Queue</span>
         </div>
 
         <div className="glass-panel p-4 rounded-2xl border border-amber-200 bg-amber-50">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-700">In Progress</span>
-          <div className="text-2xl font-bold font-display text-slate-900 mt-1">12</div>
-          <span className="text-[11px] text-amber-700 font-semibold">Technician Assigned</span>
+          <div className="text-2xl font-bold font-display text-slate-900 mt-1">{inProgressCount}</div>
+          <span className="text-[11px] text-amber-700 font-semibold">Active Handling</span>
         </div>
 
         <div className="glass-panel p-4 rounded-2xl border border-emerald-200 bg-emerald-50">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Solved</span>
-          <div className="text-2xl font-bold font-display text-slate-900 mt-1">15</div>
-          <span className="text-[11px] text-emerald-700 font-semibold">Resolved Today</span>
-        </div>
-
-        <div className="glass-panel p-4 rounded-2xl border border-rose-200 bg-rose-50">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-700">Overlooked</span>
-          <div className="text-2xl font-bold font-display text-slate-900 mt-1">3</div>
-          <span className="text-[11px] text-rose-700 font-semibold">SLA Breach</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Resolved</span>
+          <div className="text-2xl font-bold font-display text-slate-900 mt-1">{resolvedCount}</div>
+          <span className="text-[11px] text-emerald-700 font-semibold">Closed Tickets</span>
         </div>
       </div>
 
-      {/* AI COMPLAINT AUTO-CLASSIFIER INTERACTIVE DEMO */}
+      {feedback && (
+        <div
+          className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
+            feedback.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-rose-50 border-rose-200 text-rose-800'
+          }`}
+        >
+          {feedback.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 shrink-0" />
+          )}
+          <span>{feedback.text}</span>
+        </div>
+      )}
+
+      {/* AI COMPLAINT AUTO-CLASSIFIER */}
       <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
         <div className="flex items-center space-x-3 pb-3 border-b border-slate-200">
           <div className="p-2.5 rounded-xl bg-teal-50 text-teal-600 border border-teal-200">
@@ -101,7 +222,6 @@ export const ComplaintsView: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-          {/* Text Input */}
           <div className="md:col-span-2 space-y-2">
             <label className="block text-xs font-semibold text-slate-600">
               Test Complaint Description Text:
@@ -116,7 +236,7 @@ export const ComplaintsView: React.FC = () => {
               />
               <button
                 onClick={handleClassifyAI}
-                className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md shadow-cyan-500/20 flex items-center space-x-1.5 shrink-0"
+                className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md flex items-center space-x-1.5 shrink-0"
               >
                 <span>Run AI Classifier</span>
                 <ArrowRight className="w-4 h-4" />
@@ -124,7 +244,6 @@ export const ComplaintsView: React.FC = () => {
             </div>
           </div>
 
-          {/* AI Output Result Card */}
           {aiOutput && (
             <div className="glass-card p-4 rounded-xl border border-teal-200 bg-teal-50 space-y-2 font-mono text-xs">
               <div className="flex items-center justify-between text-slate-500">
@@ -150,7 +269,9 @@ export const ComplaintsView: React.FC = () => {
       <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <h3 className="text-base font-bold font-display text-slate-900">Active Complaint & Maintenance Tickets</h3>
+            <h3 className="text-base font-bold font-display text-slate-900">
+              Complaints &amp; Service Requests ({activeTower?.code || 'Assigned Scope'})
+            </h3>
             <p className="text-xs text-slate-500">Filter tickets by category and resolution status</p>
           </div>
 
@@ -165,7 +286,9 @@ export const ComplaintsView: React.FC = () => {
               <option value="Plumbing">Plumbing</option>
               <option value="Cleaning">Cleaning</option>
               <option value="Security">Security</option>
+              <option value="Parking">Parking</option>
               <option value="Lift">Lift</option>
+              <option value="Other">Other</option>
             </select>
 
             <select
@@ -176,66 +299,85 @@ export const ComplaintsView: React.FC = () => {
               <option value="All">All Statuses</option>
               <option value="Registered">Registered</option>
               <option value="In Progress">In Progress</option>
-              <option value="Solved">Solved</option>
-              <option value="Overlooked">Overlooked</option>
+              <option value="Resolved">Resolved</option>
             </select>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500 font-mono text-[11px] uppercase tracking-wider">
-              <tr>
-                <th className="p-3 rounded-l-lg">Ticket ID</th>
-                <th className="p-3">Category</th>
-                <th className="p-3">Description</th>
-                <th className="p-3">Priority</th>
-                <th className="p-3">Assigned To</th>
-                <th className="p-3">Status</th>
-                <th className="p-3 rounded-r-lg">Date</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {filtered.map((cmp) => (
-                <tr key={cmp.id} className="hover:bg-slate-100 transition-colors">
-                  <td className="p-3 font-mono font-bold text-teal-600">{cmp.complaintId}</td>
-                  <td className="p-3 text-slate-800 font-medium">{cmp.category}</td>
-                  <td className="p-3 text-slate-600 max-w-xs">{cmp.description}</td>
-                  <td className="p-3">
-                    <Badge
-                      variant={
-                        cmp.priority === 'Critical'
-                          ? 'danger'
-                          : cmp.priority === 'High'
-                          ? 'warning'
-                          : 'info'
-                      }
-                    >
-                      {cmp.priority}
-                    </Badge>
-                  </td>
-                  <td className="p-3 text-slate-500">{cmp.assignedTo}</td>
-                  <td className="p-3">
-                    <Badge
-                      variant={
-                        cmp.status === 'Solved'
-                          ? 'success'
-                          : cmp.status === 'Overlooked'
-                          ? 'danger'
-                          : cmp.status === 'In Progress'
-                          ? 'warning'
-                          : 'info'
-                      }
-                    >
-                      {cmp.status}
-                    </Badge>
-                  </td>
-                  <td className="p-3 text-slate-500 font-mono">{cmp.date}</td>
+        {loading ? (
+          <p className="text-xs text-slate-500 py-4 text-center">Loading complaints...</p>
+        ) : filtered.length === 0 ? (
+          <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+            No complaints or service requests found for {activeTower?.name || 'your scope'}.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-slate-500 font-mono text-[11px] uppercase tracking-wider">
+                <tr>
+                  <th className="p-3 rounded-l-lg">Unit</th>
+                  <th className="p-3">Category</th>
+                  <th className="p-3">Description</th>
+                  <th className="p-3">Priority</th>
+                  <th className="p-3">Status</th>
+                  <th className="p-3 rounded-r-lg">Created</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {filtered.map((cmp) => (
+                  <tr key={cmp.id} className="hover:bg-slate-100 transition-colors">
+                    <td className="p-3 font-mono font-bold text-teal-600">{cmp.unit_number}</td>
+                    <td className="p-3 text-slate-800 font-medium">{cmp.category}</td>
+                    <td className="p-3 text-slate-600 max-w-xs">{cmp.description}</td>
+                    <td className="p-3">
+                      <Badge
+                        variant={
+                          cmp.priority === 'Critical'
+                            ? 'danger'
+                            : cmp.priority === 'High'
+                            ? 'warning'
+                            : 'info'
+                        }
+                      >
+                        {cmp.priority}
+                      </Badge>
+                    </td>
+                    <td className="p-3">
+                      {isStaff ? (
+                        <select
+                          value={cmp.status}
+                          onChange={(e) =>
+                            handleUpdateStatus(cmp.id, e.target.value as ServiceRequest['status'])
+                          }
+                          className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700"
+                        >
+                          <option value="Registered">Registered</option>
+                          <option value="In Progress">In Progress</option>
+                          <option value="Resolved">Resolved</option>
+                        </select>
+                      ) : (
+                        <Badge
+                          variant={
+                            cmp.status === 'Resolved'
+                              ? 'success'
+                              : cmp.status === 'In Progress'
+                              ? 'warning'
+                              : 'info'
+                          }
+                        >
+                          {cmp.status}
+                        </Badge>
+                      )}
+                    </td>
+                    <td className="p-3 text-slate-500 font-mono">
+                      {cmp.created_at.slice(0, 10)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

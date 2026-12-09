@@ -7,6 +7,8 @@ import {
   Megaphone,
   ArrowRight,
   Send,
+  CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { DEMO_NOTICES, DEMO_SERVICE_REQUESTS } from '../../lib/demoAuth';
@@ -32,7 +34,7 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
   const [notices, setNotices] = useState<ResidentNotice[]>([]);
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticeBody, setNoticeBody] = useState('');
-  const [demoNoticeMsg, setDemoNoticeMsg] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [energyLatest, setEnergyLatest] = useState<{ grid: number | null; solar: number | null }>({
     grid: null,
     solar: null,
@@ -103,8 +105,9 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
 
   const handlePublishNotice = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFeedback(null);
     if (session.isLocalDemo) {
-      setDemoNoticeMsg('DEMO MODE (Read-Only): Publishing notices is disabled in public demo mode.');
+      setFeedback({ type: 'error', text: 'DEMO MODE (Read-Only): Publishing notices is disabled in public demo mode.' });
       return;
     }
     if (!activeTower || !noticeTitle.trim() || !noticeBody.trim()) return;
@@ -118,20 +121,30 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
       published_by: session.userId,
     });
 
-    if (!error) {
-      setNoticeTitle('');
-      setNoticeBody('');
-      await loadManagerData();
+    if (error) {
+      setFeedback({ type: 'error', text: error.message });
+      return;
     }
+
+    setNoticeTitle('');
+    setNoticeBody('');
+    setFeedback({ type: 'success', text: `Notice published to ${activeTower.code}.` });
+    await loadManagerData();
   };
 
   const handleUpdateStatus = async (id: string, status: ServiceRequest['status']) => {
+    setFeedback(null);
     if (session.isLocalDemo) {
-      setDemoNoticeMsg('DEMO MODE (Read-Only): Updating request status is disabled in public demo mode.');
+      setFeedback({ type: 'error', text: 'DEMO MODE (Read-Only): Updating request status is disabled in public demo mode.' });
       return;
     }
     const { error } = await supabase.from('service_requests').update({ status }).eq('id', id);
-    if (!error) await loadManagerData();
+    if (error) {
+      setFeedback({ type: 'error', text: error.message });
+      return;
+    }
+    setFeedback({ type: 'success', text: `Service request updated to "${status}".` });
+    await loadManagerData();
   };
 
   if (session.towers.length === 0) {
@@ -182,9 +195,20 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
       </div>
 
       {/* KPIs */}
-      {demoNoticeMsg && (
-        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
-          {demoNoticeMsg}
+      {feedback && (
+        <div
+          className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
+            feedback.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-rose-50 border-rose-200 text-rose-800'
+          }`}
+        >
+          {feedback.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 shrink-0" />
+          )}
+          <span>{feedback.text}</span>
         </div>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

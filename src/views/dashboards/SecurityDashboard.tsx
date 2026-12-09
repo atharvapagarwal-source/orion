@@ -8,12 +8,18 @@ import {
   CheckCircle2,
   LogOut,
   Lock,
+  Zap,
+  Activity,
+  MessageSquareWarning,
+  Megaphone,
+  Send,
+  AlertCircle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { DEMO_INCIDENTS, DEMO_VISITORS } from '../../lib/demoAuth';
+import { DEMO_INCIDENTS, DEMO_NOTICES, DEMO_VISITORS } from '../../lib/demoAuth';
 import { Badge } from '../../components/common/Badge';
 import { KPICard } from '../../components/common/KPICard';
-import type { SecurityIncident, UserSession, VisitorLog } from '../../types';
+import type { ResidentNotice, SecurityIncident, UserSession, VisitorLog } from '../../types';
 
 interface SecurityDashboardProps {
   session: UserSession;
@@ -31,8 +37,9 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
 
   const [incidents, setIncidents] = useState<SecurityIncident[]>([]);
   const [visitors, setVisitors] = useState<VisitorLog[]>([]);
+  const [notices, setNotices] = useState<ResidentNotice[]>([]);
   const [loading, setLoading] = useState(true);
-  const [demoNoticeMsg, setDemoNoticeMsg] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // New Incident Form
   const [incidentTitle, setIncidentTitle] = useState('');
@@ -44,6 +51,10 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
   const [visitorPurpose, setVisitorPurpose] = useState('');
   const [hostUnit, setHostUnit] = useState('');
 
+  // New Notice Form
+  const [noticeTitle, setNoticeTitle] = useState('');
+  const [noticeBody, setNoticeBody] = useState('');
+
   const loadSecurityData = async () => {
     if (!activeTower) {
       setLoading(false);
@@ -52,11 +63,12 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
     if (session.isLocalDemo) {
       setIncidents(DEMO_INCIDENTS.filter((i) => i.tower_id === activeTower.id));
       setVisitors(DEMO_VISITORS.filter((v) => v.tower_id === activeTower.id));
+      setNotices(DEMO_NOTICES.filter((n) => n.tower_id === activeTower.id));
       setLoading(false);
       return;
     }
     setLoading(true);
-    const [incRes, visRes] = await Promise.all([
+    const [incRes, visRes, notRes] = await Promise.all([
       supabase
         .from('security_incidents')
         .select('*')
@@ -69,21 +81,29 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
         .eq('tower_id', activeTower.id)
         .order('entry_time', { ascending: false })
         .limit(15),
+      supabase
+        .from('resident_notices')
+        .select('*')
+        .eq('tower_id', activeTower.id)
+        .order('published_at', { ascending: false })
+        .limit(10),
     ]);
 
     if (!incRes.error && incRes.data) setIncidents(incRes.data as SecurityIncident[]);
     if (!visRes.error && visRes.data) setVisitors(visRes.data as VisitorLog[]);
+    if (!notRes.error && notRes.data) setNotices(notRes.data as ResidentNotice[]);
     setLoading(false);
   };
 
   useEffect(() => {
     loadSecurityData();
-  }, [activeTower?.id]);
+  }, [activeTower?.id, session.isLocalDemo]);
 
   const handleLogIncident = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFeedback(null);
     if (session.isLocalDemo) {
-      setDemoNoticeMsg('DEMO MODE (Read-Only): Logging incidents is disabled in public demo mode.');
+      setFeedback({ type: 'error', text: 'DEMO MODE (Read-Only): Logging incidents is disabled in public demo mode.' });
       return;
     }
     if (!activeTower || !incidentTitle.trim()) return;
@@ -95,29 +115,39 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
       status: 'Active',
       reported_by: session.userId,
     });
-    if (!error) {
-      setIncidentTitle('');
-      setIncidentLocation('');
-      await loadSecurityData();
+    if (error) {
+      setFeedback({ type: 'error', text: error.message });
+      return;
     }
+    setIncidentTitle('');
+    setIncidentLocation('');
+    setFeedback({ type: 'success', text: `Security incident logged for Tower ${activeTower.code}.` });
+    await loadSecurityData();
   };
 
   const handleResolveIncident = async (id: string) => {
+    setFeedback(null);
     if (session.isLocalDemo) {
-      setDemoNoticeMsg('DEMO MODE (Read-Only): Resolving incidents is disabled in public demo mode.');
+      setFeedback({ type: 'error', text: 'DEMO MODE (Read-Only): Resolving incidents is disabled in public demo mode.' });
       return;
     }
     const { error } = await supabase
       .from('security_incidents')
       .update({ status: 'Resolved' })
       .eq('id', id);
-    if (!error) await loadSecurityData();
+    if (error) {
+      setFeedback({ type: 'error', text: error.message });
+      return;
+    }
+    setFeedback({ type: 'success', text: 'Incident marked as Resolved.' });
+    await loadSecurityData();
   };
 
   const handleCheckInVisitor = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFeedback(null);
     if (session.isLocalDemo) {
-      setDemoNoticeMsg('DEMO MODE (Read-Only): Visitor check-in is disabled in public demo mode.');
+      setFeedback({ type: 'error', text: 'DEMO MODE (Read-Only): Visitor check-in is disabled in public demo mode.' });
       return;
     }
     if (!activeTower || !visitorName.trim() || !hostUnit.trim()) return;
@@ -131,24 +161,59 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
       status: 'Checked In',
       logged_by: session.userId,
     });
-    if (!error) {
-      setVisitorName('');
-      setVisitorPurpose('');
-      setHostUnit('');
-      await loadSecurityData();
+    if (error) {
+      setFeedback({ type: 'error', text: error.message });
+      return;
     }
+    setVisitorName('');
+    setVisitorPurpose('');
+    setHostUnit('');
+    setFeedback({ type: 'success', text: `Visitor checked in with badge ${badgeCode}.` });
+    await loadSecurityData();
   };
 
   const handleCheckOutVisitor = async (id: string) => {
+    setFeedback(null);
     if (session.isLocalDemo) {
-      setDemoNoticeMsg('DEMO MODE (Read-Only): Visitor check-out is disabled in public demo mode.');
+      setFeedback({ type: 'error', text: 'DEMO MODE (Read-Only): Visitor check-out is disabled in public demo mode.' });
       return;
     }
     const { error } = await supabase
       .from('visitor_logs')
       .update({ status: 'Checked Out', exit_time: new Date().toISOString() })
       .eq('id', id);
-    if (!error) await loadSecurityData();
+    if (error) {
+      setFeedback({ type: 'error', text: error.message });
+      return;
+    }
+    setFeedback({ type: 'success', text: 'Visitor checked out.' });
+    await loadSecurityData();
+  };
+
+  const handlePublishNotice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+    if (session.isLocalDemo) {
+      setFeedback({ type: 'error', text: 'DEMO MODE (Read-Only): Publishing notices is disabled in public demo mode.' });
+      return;
+    }
+    if (!activeTower || !noticeTitle.trim() || !noticeBody.trim()) return;
+    const { error } = await supabase.from('resident_notices').insert({
+      tower_id: activeTower.id,
+      wing_id: null,
+      title: noticeTitle.trim(),
+      body: noticeBody.trim(),
+      category: 'Safety',
+      published_by: session.userId,
+    });
+    if (error) {
+      setFeedback({ type: 'error', text: error.message });
+      return;
+    }
+    setNoticeTitle('');
+    setNoticeBody('');
+    setFeedback({ type: 'success', text: `Safety notice published to Tower ${activeTower.code}.` });
+    await loadSecurityData();
   };
 
   if (session.towers.length === 0) {
@@ -177,7 +242,7 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
             <span>Security Desk (/security)</span>
           </div>
           <h1 className="text-2xl font-bold font-display text-slate-900">
-            {activeTower?.name} — Security & Access Control
+            {activeTower?.name} — Security &amp; Tower Operations
           </h1>
           <p className="text-xs text-slate-500">
             Scoped strictly to assigned tower(s): {session.towers.map((t) => t.code).join(', ')}.
@@ -203,13 +268,25 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
         )}
       </div>
 
-      {/* KPIs */}
-      {demoNoticeMsg && (
-        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
-          {demoNoticeMsg}
+      {feedback && (
+        <div
+          className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
+            feedback.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-rose-50 border-rose-200 text-rose-800'
+          }`}
+        >
+          {feedback.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 shrink-0" />
+          )}
+          <span>{feedback.text}</span>
         </div>
       )}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+      {/* KPIs + Quick Module Navigation */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <KPICard
           title="Active Incidents"
           value={activeIncidentsCount}
@@ -225,20 +302,36 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
           iconColor="text-teal-600"
         />
         <KPICard
-          title="CCTV Surveillance"
-          value="Live"
-          subtext="Open camera feeds"
-          icon={Video}
-          iconColor="text-indigo-600"
-          onClick={() => onNavigate('cctv')}
+          title="Electricity & Solar"
+          value="View Grid"
+          subtext={`Tower ${activeTower?.code} telemetry`}
+          icon={Zap}
+          iconColor="text-amber-600"
+          onClick={() => onNavigate('energy')}
         />
         <KPICard
-          title="Fire & Emergency"
-          value="Monitored"
-          subtext="Safety protocols"
-          icon={Flame}
-          iconColor="text-amber-600"
-          onClick={() => onNavigate('emergency')}
+          title="Predictive Maintenance"
+          value="Diagnostics"
+          subtext={`Tower ${activeTower?.code} equipment`}
+          icon={Activity}
+          iconColor="text-indigo-600"
+          onClick={() => onNavigate('maintenance')}
+        />
+        <KPICard
+          title="Complaints & Requests"
+          value="Manage"
+          subtext={`Tower ${activeTower?.code} tickets`}
+          icon={MessageSquareWarning}
+          iconColor="text-rose-600"
+          onClick={() => onNavigate('complaints')}
+        />
+        <KPICard
+          title="CCTV & Emergency"
+          value="Live Feeds"
+          subtext="Surveillance & safety"
+          icon={Video}
+          iconColor="text-emerald-600"
+          onClick={() => onNavigate('cctv')}
         />
       </div>
 
@@ -246,9 +339,18 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Security Incidents */}
         <div className="glass-panel rounded-2xl p-6 border border-slate-200 space-y-4">
-          <h3 className="text-base font-bold font-display text-slate-900">
-            Tower {activeTower?.code} Security Incidents
-          </h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-bold font-display text-slate-900">
+              Tower {activeTower?.code} Security Incidents
+            </h3>
+            <button
+              onClick={() => onNavigate('emergency')}
+              className="text-xs font-semibold text-amber-700 hover:underline flex items-center gap-1"
+            >
+              <Flame className="w-3.5 h-3.5" />
+              <span>Emergency Panel</span>
+            </button>
+          </div>
 
           <form onSubmit={handleLogIncident} className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
             <input
@@ -334,7 +436,7 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
         {/* Visitor Access Logs */}
         <div className="glass-panel rounded-2xl p-6 border border-slate-200 space-y-4">
           <h3 className="text-base font-bold font-display text-slate-900">
-            Tower {activeTower?.code} Visitor & Gate Logs
+            Tower {activeTower?.code} Visitor &amp; Gate Logs
           </h3>
 
           <form onSubmit={handleCheckInVisitor} className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
@@ -408,6 +510,62 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
               ))}
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Notices & Announcements (Tower-Scoped) */}
+      <div className="glass-panel rounded-2xl p-6 border border-slate-200 space-y-4">
+        <div className="flex items-center gap-2">
+          <Megaphone className="w-5 h-5 text-teal-600" />
+          <h3 className="text-base font-bold font-display text-slate-900">
+            Tower {activeTower?.code} Notices &amp; Announcements
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <form onSubmit={handlePublishNotice} className="space-y-3 text-xs">
+            <input
+              type="text"
+              required
+              value={noticeTitle}
+              onChange={(e) => setNoticeTitle(e.target.value)}
+              placeholder="Announcement title (e.g. Gate Maintenance Alert)"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900"
+            />
+            <textarea
+              rows={3}
+              required
+              value={noticeBody}
+              onChange={(e) => setNoticeBody(e.target.value)}
+              placeholder={`Publish a safety or operational notice for Tower ${activeTower?.code}...`}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900"
+            />
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold flex items-center gap-2"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>Publish Notice to {activeTower?.code}</span>
+            </button>
+          </form>
+
+          <div className="space-y-2.5">
+            {notices.length === 0 ? (
+              <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+                No notices published for Tower {activeTower?.code}.
+              </div>
+            ) : (
+              notices.map((n) => (
+                <div key={n.id} className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900">{n.title}</span>
+                    <Badge variant="info">{n.category}</Badge>
+                  </div>
+                  <p className="text-xs text-slate-600">{n.body}</p>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -8,13 +8,17 @@ interface Message {
   time: string;
 }
 
-export const OrionBot: React.FC = () => {
+interface OrionBotProps {
+  userName?: string;
+}
+
+export const OrionBot: React.FC<OrionBotProps> = ({ userName = 'User' }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
     {
       sender: 'orion',
-      text: "Greetings Admin! I am **ORION**, your AI Building Operations Assistant. Ask me anything about electricity, parking, CCTV, complaints, or maintenance telemetry.",
+      text: `Greetings ${userName}! I am **ORION**, your AI Building Operations Assistant. Ask me anything about electricity, parking, CCTV, complaints, or maintenance telemetry.`,
       time: 'Just now',
     },
   ]);

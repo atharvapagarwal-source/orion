@@ -133,8 +133,7 @@ export async function loadTrustedUserSession(userId: string, fallbackEmail?: str
 
 export async function signInWithPortal(
   email: string,
-  password: string,
-  expectedRole?: DbRole
+  password: string
 ): Promise<{ session: UserSession | null; error?: string; schemaMissing?: boolean }> {
   try {
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -152,16 +151,8 @@ export async function signInWithPortal(
       return loaded;
     }
 
-    // Enforce that UI-selected role cannot impersonate a different database role
-    if (expectedRole && loaded.session.dbRole !== expectedRole) {
-      const actualRole = loaded.session.dbRole;
-      await supabase.auth.signOut();
-      return {
-        session: null,
-        error: `Access denied for the ${expectedRole.toUpperCase()} portal. Your database account role is "${actualRole}". Please sign in using the ${actualRole} portal.`,
-      };
-    }
-
+    // Always route & authorize strictly by the trusted database profiles.role,
+    // never trusting the login tab selected in the browser UI.
     return loaded;
   } catch (err) {
     return {

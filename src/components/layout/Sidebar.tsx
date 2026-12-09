@@ -39,7 +39,8 @@ export const ROLE_ALLOWED_VIEWS: Record<UserRole, string[]> = {
     'parking', 'complaints', 'waste', 'maintenance', 'analytics', 'ai-assistant', 'settings', 'about',
   ],
   Security: [
-    'dashboard', 'digital-twin', 'cctv', 'emergency', 'attendance', 'parking', 'ai-assistant', 'about',
+    'dashboard', 'digital-twin', 'cctv', 'emergency', 'energy',
+    'maintenance', 'complaints', 'attendance', 'parking', 'ai-assistant', 'about',
   ],
   Resident: [
     'dashboard', 'parking', 'complaints', 'waste', 'ai-assistant', 'about',

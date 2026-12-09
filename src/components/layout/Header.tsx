@@ -25,7 +25,7 @@ interface HeaderProps {
 }
 
 const viewTitles: Record<string, { title: string; subtitle: string }> = {
-  dashboard: { title: 'Good Morning, Admin', subtitle: "Here's the current operational overview of your building." },
+  dashboard: { title: 'Operations Dashboard', subtitle: "Here's the current operational overview for your assigned scope." },
   'digital-twin': { title: '3D Building Digital Twin', subtitle: 'Real-time 3D telemetry, floor isolation, and structural diagnostics.' },
   cctv: { title: 'CCTV Computer Vision Monitoring', subtitle: 'AI-driven object detection powered by COCO-pretrained neural networks.' },
   emergency: { title: 'Fire & Emergency Safety System', subtitle: 'Sensors, suppression equipment audit, and emergency compliance.' },
@@ -55,7 +55,14 @@ export const Header: React.FC<HeaderProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const currentInfo = viewTitles[activeView] || { title: 'ORION Dashboard', subtitle: 'Building Digital Twin Platform' };
+  const baseInfo = viewTitles[activeView] || { title: 'ORION Dashboard', subtitle: 'Building Digital Twin Platform' };
+  const currentInfo =
+    activeView === 'dashboard'
+      ? {
+          title: `Welcome, ${session.name}`,
+          subtitle: `${session.role} Portal · ${session.towers.length > 0 ? `Active Tower: ${session.selectedTower}` : 'No Tower Assigned'}`,
+        }
+      : baseInfo;
 
   useEffect(() => {
     const timer = setInterval(() => {

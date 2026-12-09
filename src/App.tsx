@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import type { NotificationItem, UserSession } from './types';
 import { mockNotifications } from './data/mockData';
@@ -30,6 +30,8 @@ import { AboutView } from './views/AboutView';
 export function App() {
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [session, setSession] = useState<UserSession | null>(null);
+  const sessionRef = useRef<UserSession | null>(null);
+  sessionRef.current = session;
   const [activeView, setActiveView] = useState<string>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(mockNotifications);
@@ -101,17 +103,32 @@ export function App() {
 
     initAuth();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, authSession) => {
       if (event === 'SIGNED_OUT') {
+        sessionStorage.removeItem('orion_local_demo_session');
         setSession(null);
         setActiveView('dashboard');
+      } else if (
+        (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') &&
+        authSession?.user
+      ) {
+        const loaded = await loadTrustedUserSession(authSession.user.id, authSession.user.email);
+        if (active && loaded.session) {
+          sessionStorage.removeItem('orion_local_demo_session');
+          setSession(loaded.session);
+          syncRouteToRole(loaded.session);
+        }
       }
     });
 
     // Guard browser back/forward navigation against unauthorized role paths
     const handlePopState = () => {
-      if (session) {
-        syncRouteToRole(session);
+      const currentPath = window.location.pathname;
+      if (sessionRef.current) {
+        const expected = getRouteForRole(sessionRef.current.dbRole);
+        if (currentPath !== expected) {
+          window.history.replaceState(null, '', expected);
+        }
       }
     };
     window.addEventListener('popstate', handlePopState);
@@ -239,17 +256,17 @@ export function App() {
       case 'emergency':
         return <EmergencyView />;
       case 'energy':
-        return <EnergyView />;
+        return <EnergyView session={session} />;
       case 'attendance':
         return <AttendanceView />;
       case 'parking':
         return <ParkingView />;
       case 'complaints':
-        return <ComplaintsView />;
+        return <ComplaintsView session={session} />;
       case 'waste':
         return <WasteView />;
       case 'maintenance':
-        return <MaintenanceView />;
+        return <MaintenanceView session={session} />;
       case 'analytics':
         return <AnalyticsView />;
       case 'ai-assistant':
@@ -299,7 +316,7 @@ export function App() {
       </div>
 
       {/* Floating ORION AI Assistant Widget */}
-      <OrionBot />
+      <OrionBot userName={session.name} />
     </div>
   );
 }

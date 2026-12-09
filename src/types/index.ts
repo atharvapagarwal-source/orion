@@ -250,6 +250,21 @@ export interface ServiceRequest {
   created_at: string;
 }
 
+export interface MaintenanceEquipmentRecord {
+  id: string;
+  tower_id: string;
+  name: string;
+  health: number;
+  status: 'Normal' | 'Maintenance Recommended' | 'High Risk';
+  predicted_failure_days: number;
+  last_maintained: string;
+  next_predicted_date: string;
+  reason: string;
+  vibration_level: string;
+  temp: string;
+  updated_at?: string;
+}
+
 export interface TowerInfo {
   id: string;
   cluster: 'A' | 'B';

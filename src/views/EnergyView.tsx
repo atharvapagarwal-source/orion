@@ -10,9 +10,10 @@ import {
 } from 'recharts';
 import { supabase } from '../lib/supabase';
 import { Badge } from '../components/common/Badge';
+import type { UserSession } from '../types';
 
 const TARIFF = 7.88;
-const BUILDING_ID = 'industrial3';
+const DEFAULT_BUILDING_ID = 'industrial3';
 const HOUR_WINDOW = 168;
 
 type Reading = {
@@ -34,7 +35,15 @@ type SolarRow = {
   pv_facade_interval_kwh: number | null;
 };
 
-export const EnergyView: React.FC = () => {
+interface EnergyViewProps {
+  session?: UserSession;
+}
+
+export const EnergyView: React.FC<EnergyViewProps> = ({ session }) => {
+  const activeTower =
+    session?.towers.find((t) => t.code === session.selectedTower) || session?.towers[0];
+  const buildingId = activeTower?.building_id || DEFAULT_BUILDING_ID;
+  const noTowerAssigned = !!session && session.towers.length === 0;
   const [activeTab, setActiveTab] = useState<
     'hourly' | 'weekly' | 'solarVsGrid'
   >('hourly');
@@ -50,6 +59,11 @@ export const EnergyView: React.FC = () => {
     let cancelled = false;
 
     const fetchEnergyData = async () => {
+      if (noTowerAssigned) {
+        setLoading(false);
+        setReadings([]);
+        return;
+      }
       try {
         setError(null);
 
@@ -61,7 +75,7 @@ export const EnergyView: React.FC = () => {
         const latestResult = await supabase
           .from('energy_readings')
           .select('timestamp_utc')
-          .eq('building_id', BUILDING_ID)
+          .eq('building_id', buildingId)
           .gt('grid_import_interval_kwh', 0)
           .order('timestamp_utc', { ascending: false })
           .limit(1)
@@ -89,7 +103,7 @@ export const EnergyView: React.FC = () => {
           supabase
             .from('energy_readings')
             .select('timestamp_utc, grid_import_interval_kwh')
-            .eq('building_id', BUILDING_ID)
+            .eq('building_id', buildingId)
             .gte('timestamp_utc', startTimestamp)
             .lte('timestamp_utc', anchorTimestamp)
             .order('timestamp_utc', { ascending: true })
@@ -100,7 +114,7 @@ export const EnergyView: React.FC = () => {
             .select(
               'timestamp_utc, pv_roof_interval_kwh, pv_facade_interval_kwh'
             )
-            .eq('building_id', BUILDING_ID)
+            .eq('building_id', buildingId)
             .gte('timestamp_utc', startTimestamp)
             .lte('timestamp_utc', anchorTimestamp)
             .order('timestamp_utc', { ascending: true })
@@ -196,7 +210,7 @@ export const EnergyView: React.FC = () => {
       cancelled = true;
       window.clearInterval(interval);
     };
-  }, []);
+  }, [buildingId, noTowerAssigned]);
 
   const latestDate =
     latestValidTimestamp
@@ -255,6 +269,18 @@ export const EnergyView: React.FC = () => {
       maximumFractionDigits: 2
     });
 
+  if (noTowerAssigned) {
+    return (
+      <div className="glass-panel rounded-2xl p-10 border border-slate-200 text-center space-y-3">
+        <Zap className="w-10 h-10 text-slate-400 mx-auto" />
+        <h2 className="text-lg font-bold font-display text-slate-900">No Tower Assigned</h2>
+        <p className="text-xs text-slate-500 max-w-md mx-auto">
+          You do not have any tower assignments yet. Electricity &amp; Solar telemetry is scoped to assigned towers only.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
 
@@ -262,7 +288,10 @@ export const EnergyView: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 text-slate-500">
           <Database className="w-4 h-4 text-teal-600" />
-          <span>Supabase Database · Building: {BUILDING_ID}</span>
+          <span>
+            {activeTower ? `${activeTower.name} (${activeTower.code}) · ` : ''}
+            Building: {buildingId}
+          </span>
           <Badge variant={error ? 'warning' : 'success'}>
             {loading ? 'Loading' : error ? 'Fetch Error' : 'Connected'}
           </Badge>
