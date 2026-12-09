@@ -278,6 +278,21 @@ export interface MaintenanceEquipmentRecord {
   updated_at?: string;
 }
 
+export interface CCTVRecordingRecord {
+  id: string;
+  tower_id: string;
+  camera_id: string;
+  camera_name: string;
+  location: string;
+  recording_date: string;
+  recorded_at: string;
+  duration_seconds: number | null;
+  storage_path: string;
+  is_demo: boolean;
+  verification_status: 'unverified' | 'verified';
+  notes: string | null;
+}
+
 export interface TowerInfo {
   id: string;
   cluster: 'A' | 'B';

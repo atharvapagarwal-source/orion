@@ -401,7 +401,7 @@ export function App() {
       case 'digital-twin':
         return <DigitalTwinView />;
       case 'cctv':
-        return <CCTVView />;
+        return <CCTVView session={session} />;
       case 'emergency':
         return <EmergencyView />;
       case 'energy':
