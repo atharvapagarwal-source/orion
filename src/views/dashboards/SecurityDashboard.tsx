@@ -16,21 +16,31 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { fetchEnergyForDate, type EnergyDaySummary } from '../../lib/energyService';
 import { DEMO_INCIDENTS, DEMO_NOTICES, DEMO_VISITORS } from '../../lib/demoAuth';
 import { Badge } from '../../components/common/Badge';
 import { KPICard } from '../../components/common/KPICard';
+import { DataDateSelector } from '../../components/common/DataDateSelector';
 import type { ResidentNotice, SecurityIncident, UserSession, VisitorLog } from '../../types';
 
 interface SecurityDashboardProps {
   session: UserSession;
   onSelectTower: (towerCode: string) => void;
   onNavigate: (view: string) => void;
+  selectedDate: string;
+  availableDates: string[];
+  datesError?: string | null;
+  onDateChange: (date: string) => void;
 }
 
 export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
   session,
   onSelectTower,
   onNavigate,
+  selectedDate,
+  availableDates,
+  datesError = null,
+  onDateChange,
 }) => {
   const activeTower =
     session.towers.find((t) => t.code === session.selectedTower) || session.towers[0];
@@ -38,6 +48,7 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
   const [incidents, setIncidents] = useState<SecurityIncident[]>([]);
   const [visitors, setVisitors] = useState<VisitorLog[]>([]);
   const [notices, setNotices] = useState<ResidentNotice[]>([]);
+  const [energySummary, setEnergySummary] = useState<EnergyDaySummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -98,6 +109,24 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
   useEffect(() => {
     loadSecurityData();
   }, [activeTower?.id, session.isLocalDemo]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!activeTower || !selectedDate) {
+      setEnergySummary(null);
+      return;
+    }
+    fetchEnergyForDate(activeTower.building_id, selectedDate, !!session.isLocalDemo)
+      .then((res) => {
+        if (!cancelled) setEnergySummary(res);
+      })
+      .catch(() => {
+        if (!cancelled) setEnergySummary(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTower?.id, selectedDate, session.isLocalDemo]);
 
   const handleLogIncident = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -249,9 +278,15 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
           </p>
         </div>
 
-        {session.towers.length > 1 && (
-          <div className="flex flex-wrap gap-2">
-            {session.towers.map((t) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <DataDateSelector
+            selectedDate={selectedDate}
+            availableDates={availableDates}
+            onDateChange={onDateChange}
+            error={datesError}
+          />
+          {session.towers.length > 1 &&
+            session.towers.map((t) => (
               <button
                 key={t.id}
                 onClick={() => onSelectTower(t.code)}
@@ -264,8 +299,7 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
                 {t.code}
               </button>
             ))}
-          </div>
-        )}
+        </div>
       </div>
 
       {feedback && (
@@ -302,9 +336,15 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
           iconColor="text-teal-600"
         />
         <KPICard
-          title="Electricity & Solar"
-          value="View Grid"
-          subtext={`Tower ${activeTower?.code} telemetry`}
+          title="Electricity & Solar (Hist.)"
+          value={
+            energySummary?.hasEnergyReadings
+              ? `${energySummary.dailyGrid.toFixed(1)} kWh`
+              : 'No readings for this date'
+          }
+          subtext={`Solar: ${
+            energySummary?.hasSolarReadings ? `${energySummary.dailySolar.toFixed(1)} kWh` : 'No readings for this date'
+          } · ${selectedDate || 'UTC'}`}
           icon={Zap}
           iconColor="text-amber-600"
           onClick={() => onNavigate('energy')}

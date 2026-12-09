@@ -11,21 +11,31 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { fetchEnergyForDate, type EnergyDaySummary } from '../../lib/energyService';
 import { DEMO_NOTICES, DEMO_SERVICE_REQUESTS } from '../../lib/demoAuth';
 import { Badge } from '../../components/common/Badge';
 import { KPICard } from '../../components/common/KPICard';
+import { DataDateSelector } from '../../components/common/DataDateSelector';
 import type { ResidentNotice, ServiceRequest, UserSession } from '../../types';
 
 interface ManagerDashboardProps {
   session: UserSession;
   onSelectTower: (towerCode: string) => void;
   onNavigate: (view: string) => void;
+  selectedDate: string;
+  availableDates: string[];
+  datesError?: string | null;
+  onDateChange: (date: string) => void;
 }
 
 export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
   session,
   onSelectTower,
   onNavigate,
+  selectedDate,
+  availableDates,
+  datesError = null,
+  onDateChange,
 }) => {
   const activeTower =
     session.towers.find((t) => t.code === session.selectedTower) || session.towers[0];
@@ -35,10 +45,8 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticeBody, setNoticeBody] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [energyLatest, setEnergyLatest] = useState<{ grid: number | null; solar: number | null }>({
-    grid: null,
-    solar: null,
-  });
+  const [energySummary, setEnergySummary] = useState<EnergyDaySummary | null>(null);
+  const [energyError, setEnergyError] = useState<string | null>(null);
 
   const loadManagerData = async () => {
     if (!activeTower) return;
@@ -46,62 +54,45 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
     if (session.isLocalDemo) {
       setRequests(DEMO_SERVICE_REQUESTS.filter((r) => r.tower_id === activeTower.id));
       setNotices(DEMO_NOTICES.filter((n) => n.tower_id === activeTower.id));
-      setEnergyLatest({
-        grid: activeTower.code === 'A1' ? 1245 : 980,
-        solar: activeTower.code === 'A1' ? 380 : 310,
-      });
-      return;
+    } else {
+      const [reqRes, noticeRes] = await Promise.all([
+        supabase
+          .from('service_requests')
+          .select('*')
+          .eq('tower_id', activeTower.id)
+          .order('created_at', { ascending: false })
+          .limit(10),
+        supabase
+          .from('resident_notices')
+          .select('*')
+          .eq('tower_id', activeTower.id)
+          .order('published_at', { ascending: false })
+          .limit(5),
+      ]);
+
+      if (!reqRes.error && reqRes.data) setRequests(reqRes.data as ServiceRequest[]);
+      if (!noticeRes.error && noticeRes.data) setNotices(noticeRes.data as ResidentNotice[]);
     }
 
-    const [reqRes, noticeRes, energyRes, solarRes] = await Promise.all([
-      supabase
-        .from('service_requests')
-        .select('*')
-        .eq('tower_id', activeTower.id)
-        .order('created_at', { ascending: false })
-        .limit(10),
-      supabase
-        .from('resident_notices')
-        .select('*')
-        .eq('tower_id', activeTower.id)
-        .order('published_at', { ascending: false })
-        .limit(5),
-      supabase
-        .from('energy_readings')
-        .select('grid_import_interval_kwh')
-        .eq('building_id', activeTower.building_id)
-        .gt('grid_import_interval_kwh', 0)
-        .order('timestamp_utc', { ascending: false })
-        .limit(24),
-      supabase
-        .from('solar_readings')
-        .select('pv_roof_interval_kwh, pv_facade_interval_kwh')
-        .eq('building_id', activeTower.building_id)
-        .order('timestamp_utc', { ascending: false })
-        .limit(24),
-    ]);
-
-    if (!reqRes.error && reqRes.data) setRequests(reqRes.data as ServiceRequest[]);
-    if (!noticeRes.error && noticeRes.data) setNotices(noticeRes.data as ResidentNotice[]);
-
-    const gridSum = (energyRes.data || []).reduce(
-      (sum, r) => sum + (Number(r.grid_import_interval_kwh) || 0),
-      0
-    );
-    const solarSum = (solarRes.data || []).reduce(
-      (sum, r) =>
-        sum + (Number(r.pv_roof_interval_kwh) || 0) + (Number(r.pv_facade_interval_kwh) || 0),
-      0
-    );
-    setEnergyLatest({
-      grid: energyRes.data?.length ? Number(gridSum.toFixed(1)) : null,
-      solar: solarRes.data?.length ? Number(solarSum.toFixed(1)) : null,
-    });
+    if (selectedDate) {
+      try {
+        setEnergyError(null);
+        const summary = await fetchEnergyForDate(
+          activeTower.building_id,
+          selectedDate,
+          !!session.isLocalDemo
+        );
+        setEnergySummary(summary);
+      } catch (err) {
+        setEnergySummary(null);
+        setEnergyError(err instanceof Error ? err.message : 'Unable to fetch energy data.');
+      }
+    }
   };
 
   useEffect(() => {
     loadManagerData();
-  }, [activeTower?.id]);
+  }, [activeTower?.id, selectedDate, session.isLocalDemo]);
 
   const handlePublishNotice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,7 +168,13 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <DataDateSelector
+            selectedDate={selectedDate}
+            availableDates={availableDates}
+            onDateChange={onDateChange}
+            error={datesError}
+          />
           {session.towers.map((t) => (
             <button
               key={t.id}
@@ -213,16 +210,28 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KPICard
-          title="Recent Grid Usage"
-          value={energyLatest.grid !== null ? `${energyLatest.grid} kWh` : 'No data'}
-          subtext={`Building: ${activeTower?.building_id}`}
+          title="Historical Grid Usage"
+          value={
+            energyError
+              ? 'Fetch Error'
+              : energySummary?.hasEnergyReadings
+              ? `${energySummary.dailyGrid.toFixed(2)} kWh`
+              : 'No readings for this date'
+          }
+          subtext={`Historical · ${selectedDate || 'No date'} (UTC)`}
           icon={Zap}
           onClick={() => onNavigate('energy')}
         />
         <KPICard
-          title="Recent Solar Yield"
-          value={energyLatest.solar !== null ? `${energyLatest.solar} kWh` : 'No data'}
-          subtext="PV Roof + Facade"
+          title="Historical Solar Yield"
+          value={
+            energyError
+              ? 'Fetch Error'
+              : energySummary?.hasSolarReadings
+              ? `${energySummary.dailySolar.toFixed(2)} kWh`
+              : 'No readings for this date'
+          }
+          subtext={`PV Roof + Facade (${selectedDate || 'UTC'})`}
           icon={Sun}
           iconColor="text-emerald-600"
           onClick={() => onNavigate('energy')}

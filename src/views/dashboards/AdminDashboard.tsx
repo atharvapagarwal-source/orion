@@ -6,19 +6,19 @@ import {
   Plus,
   ShieldCheck,
   UserPlus,
-  Users,
   Zap,
   ArrowRight,
   AlertCircle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { fetchEnergyForDate, type EnergyDaySummary } from '../../lib/energyService';
 import { DEMO_PROFILES, DEMO_WINGS } from '../../lib/demoAuth';
 import { Badge } from '../../components/common/Badge';
 import { KPICard } from '../../components/common/KPICard';
+import { DataDateSelector } from '../../components/common/DataDateSelector';
 import type {
   DbRole,
   TowerRecord,
-  UserAssignment,
   UserProfile,
   UserSession,
   WingRecord,
@@ -29,6 +29,10 @@ interface AdminDashboardProps {
   onSelectTower: (towerCode: string) => void;
   onNavigate: (view: string) => void;
   onRefreshSession: () => Promise<void>;
+  selectedDate: string;
+  availableDates: string[];
+  datesError?: string | null;
+  onDateChange: (date: string) => void;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
@@ -36,11 +40,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onSelectTower,
   onNavigate,
   onRefreshSession,
+  selectedDate,
+  availableDates,
+  datesError = null,
+  onDateChange,
 }) => {
   const [wings, setWings] = useState<WingRecord[]>([]);
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
-  const [allAssignments, setAllAssignments] = useState<UserAssignment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [energySummary, setEnergySummary] = useState<EnergyDaySummary | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [actionErr, setActionErr] = useState<string | null>(null);
 
@@ -61,19 +69,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (session.isLocalDemo) {
       setWings(DEMO_WINGS);
       setProfiles(DEMO_PROFILES);
-      setAllAssignments([]);
       if (!assignUserId && DEMO_PROFILES.length > 0) setAssignUserId(DEMO_PROFILES[0].id);
       setLoading(false);
       return;
     }
 
-    const [wingsRes, profilesRes, assignRes] = await Promise.all([
+    const [wingsRes, profilesRes] = await Promise.all([
       supabase.from('wings').select('id, tower_id, code, name').order('code'),
       supabase.from('profiles').select('id, email, full_name, role').order('email'),
-      supabase
-        .from('user_assignments')
-        .select('id, user_id, tower_id, wing_id, unit_number')
-        .order('created_at', { ascending: false }),
     ]);
 
     if (!wingsRes.error && wingsRes.data) setWings(wingsRes.data as WingRecord[]);
@@ -82,13 +85,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setProfiles(list);
       if (!assignUserId && list.length > 0) setAssignUserId(list[0].id);
     }
-    if (!assignRes.error && assignRes.data) setAllAssignments(assignRes.data as UserAssignment[]);
     setLoading(false);
   };
 
   useEffect(() => {
     loadAdminData();
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const activeTower =
+      session.towers.find((t) => t.code === session.selectedTower) || session.towers[0];
+    if (!activeTower || !selectedDate) {
+      setEnergySummary(null);
+      return;
+    }
+    fetchEnergyForDate(activeTower.building_id, selectedDate, !!session.isLocalDemo)
+      .then((res) => {
+        if (!cancelled) setEnergySummary(res);
+      })
+      .catch(() => {
+        if (!cancelled) setEnergySummary(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [session.selectedTower, session.isLocalDemo, selectedDate]);
 
   const handleCreateTower = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -186,13 +208,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={() => onNavigate('digital-twin')}
-          className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center space-x-2 self-start lg:self-auto"
-        >
-          <span>Open 3D Digital Twin</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <DataDateSelector
+            selectedDate={selectedDate}
+            availableDates={availableDates}
+            onDateChange={onDateChange}
+            error={datesError}
+          />
+          <button
+            onClick={() => onNavigate('digital-twin')}
+            className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center space-x-2 self-start lg:self-auto"
+          >
+            <span>Open 3D Digital Twin</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       {/* Portfolio KPIs */}
@@ -219,11 +249,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           iconColor="text-emerald-600"
         />
         <KPICard
-          title="Registered Users"
-          value={profiles.length}
-          subtext={`${allAssignments.length} active assignments`}
-          icon={Users}
+          title="Historical Electricity"
+          value={
+            energySummary?.hasEnergyReadings
+              ? `${energySummary.dailyGrid.toFixed(1)} kWh`
+              : 'No readings for this date'
+          }
+          subtext={`Solar: ${
+            energySummary?.hasSolarReadings ? `${energySummary.dailySolar.toFixed(1)} kWh` : 'No readings for this date'
+          } · ${selectedDate || 'UTC'}`}
+          icon={Zap}
           iconColor="text-amber-600"
+          onClick={() => onNavigate('energy')}
         />
       </div>
 

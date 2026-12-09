@@ -4,6 +4,7 @@ import type { NotificationItem, UserSession } from './types';
 import { mockNotifications } from './data/mockData';
 import { supabase } from './lib/supabase';
 import { getRouteForRole, loadTrustedUserSession } from './lib/auth';
+import { fetchAvailableEnergyDates } from './lib/energyService';
 import { Sidebar, ROLE_ALLOWED_VIEWS } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { OrionBot } from './components/common/OrionBot';
@@ -35,6 +36,9 @@ export function App() {
   const [activeView, setActiveView] = useState<string>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(mockNotifications);
+  const [selectedDataDate, setSelectedDataDate] = useState<string>('');
+  const [availableEnergyDates, setAvailableEnergyDates] = useState<string[]>([]);
+  const [energyDatesError, setEnergyDatesError] = useState<string | null>(null);
 
   const syncRouteToRole = (userSession: UserSession) => {
     const expectedPath = getRouteForRole(userSession.dbRole);
@@ -147,6 +151,46 @@ export function App() {
     }
   }, [session?.dbRole]);
 
+  // Initialize shared historical Data Date to the newest nonzero date for the active tower
+  const activeTowerBuildingId =
+    session?.towers.find((t) => t.code === session.selectedTower)?.building_id ||
+    session?.towers[0]?.building_id;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const initDate = async () => {
+      if (!session || !activeTowerBuildingId) {
+        setAvailableEnergyDates([]);
+        setEnergyDatesError(null);
+        return;
+      }
+      setEnergyDatesError(null);
+      try {
+        const { dates } = await fetchAvailableEnergyDates(
+          activeTowerBuildingId,
+          !!session.isLocalDemo
+        );
+        if (!cancelled) {
+          setAvailableEnergyDates(dates);
+          setSelectedDataDate((prev) => (prev && dates.includes(prev) ? prev : dates[0] || ''));
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setAvailableEnergyDates([]);
+          setEnergyDatesError(
+            err instanceof Error ? err.message : 'Failed to load available energy dates.'
+          );
+        }
+      }
+    };
+
+    initDate();
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.userId, session?.isLocalDemo, activeTowerBuildingId]);
+
   const handleMarkNotificationRead = (id: string) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
@@ -216,6 +260,10 @@ export function App() {
             onSelectTower={handleSelectTower}
             onNavigate={(view) => setActiveView(view)}
             onRefreshSession={refreshSession}
+            selectedDate={selectedDataDate}
+            availableDates={availableEnergyDates}
+            datesError={energyDatesError}
+            onDateChange={setSelectedDataDate}
           />
         );
       case 'manager':
@@ -224,6 +272,10 @@ export function App() {
             session={session}
             onSelectTower={handleSelectTower}
             onNavigate={(view) => setActiveView(view)}
+            selectedDate={selectedDataDate}
+            availableDates={availableEnergyDates}
+            datesError={energyDatesError}
+            onDateChange={setSelectedDataDate}
           />
         );
       case 'security':
@@ -232,6 +284,10 @@ export function App() {
             session={session}
             onSelectTower={handleSelectTower}
             onNavigate={(view) => setActiveView(view)}
+            selectedDate={selectedDataDate}
+            availableDates={availableEnergyDates}
+            datesError={energyDatesError}
+            onDateChange={setSelectedDataDate}
           />
         );
       case 'resident':
@@ -256,7 +312,15 @@ export function App() {
       case 'emergency':
         return <EmergencyView />;
       case 'energy':
-        return <EnergyView session={session} />;
+        return (
+          <EnergyView
+            session={session}
+            selectedDate={selectedDataDate}
+            availableDates={availableEnergyDates}
+            datesError={energyDatesError}
+            onDateChange={setSelectedDataDate}
+          />
+        );
       case 'attendance':
         return <AttendanceView />;
       case 'parking':
@@ -268,7 +332,15 @@ export function App() {
       case 'maintenance':
         return <MaintenanceView session={session} />;
       case 'analytics':
-        return <AnalyticsView />;
+        return (
+          <AnalyticsView
+            session={session}
+            selectedDate={selectedDataDate}
+            availableDates={availableEnergyDates}
+            datesError={energyDatesError}
+            onDateChange={setSelectedDataDate}
+          />
+        );
       case 'ai-assistant':
         return (
           <div className="glass-panel p-8 rounded-2xl border border-slate-200 text-center space-y-4">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Download,
   FileText,
@@ -12,12 +12,50 @@ import {
 } from 'lucide-react';
 import { Modal } from '../components/common/Modal';
 import { Badge } from '../components/common/Badge';
+import { DataDateSelector } from '../components/common/DataDateSelector';
+import { fetchEnergyForDate, type EnergyDaySummary } from '../lib/energyService';
+import type { UserSession } from '../types';
 
-export const AnalyticsView: React.FC = () => {
+interface AnalyticsViewProps {
+  session?: UserSession;
+  selectedDate?: string;
+  availableDates?: string[];
+  datesError?: string | null;
+  onDateChange?: (date: string) => void;
+}
+
+export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
+  session,
+  selectedDate = '',
+  availableDates = [],
+  datesError = null,
+  onDateChange,
+}) => {
   const [activeModule, setActiveModule] = useState<string>('energy');
   const [dateRange, setDateRange] = useState<string>('weekly');
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [exportedStatus, setExportedStatus] = useState<string | null>(null);
+  const [energySummary, setEnergySummary] = useState<EnergyDaySummary | null>(null);
+
+  const activeTower =
+    session?.towers.find((t) => t.code === session.selectedTower) || session?.towers[0];
+
+  useEffect(() => {
+    let cancelled = false;
+    if (activeModule !== 'energy' || !activeTower || !selectedDate) {
+      return;
+    }
+    fetchEnergyForDate(activeTower.building_id, selectedDate, !!session?.isLocalDemo)
+      .then((res) => {
+        if (!cancelled) setEnergySummary(res);
+      })
+      .catch(() => {
+        if (!cancelled) setEnergySummary(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeModule, activeTower?.id, selectedDate, session?.isLocalDemo]);
 
   const modules = [
     { id: 'energy', label: 'Energy Analytics', icon: Zap },
@@ -48,6 +86,15 @@ export const AnalyticsView: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          {onDateChange && (
+            <DataDateSelector
+              selectedDate={selectedDate}
+              availableDates={availableDates}
+              onDateChange={onDateChange}
+              error={datesError}
+            />
+          )}
+
           {/* Date Selector */}
           <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
             {['daily', 'weekly', 'monthly', 'quarterly'].map((r) => (
@@ -69,7 +116,7 @@ export const AnalyticsView: React.FC = () => {
               setExportedStatus(null);
               setIsExportModalOpen(true);
             }}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-900 font-bold text-xs shadow-lg shadow-cyan-500/20 flex items-center space-x-2"
+            className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md flex items-center space-x-2"
           >
             <Download className="w-4 h-4" />
             <span>Download Report</span>
@@ -112,25 +159,67 @@ export const AnalyticsView: React.FC = () => {
         </div>
 
         {/* Detailed Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
-            <span className="text-[11px] text-slate-500 font-mono uppercase">Mean Operational Index</span>
-            <div className="text-2xl font-bold font-display text-slate-900">94.2%</div>
-            <p className="text-xs text-emerald-700">+3.1% compared to prior period</p>
-          </div>
+        {activeModule === 'energy' && selectedDate ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
+              <span className="text-[11px] text-slate-500 font-mono uppercase">
+                Historical Grid Usage ({selectedDate} UTC)
+              </span>
+              <div className="text-2xl font-bold font-display text-slate-900">
+                {energySummary?.hasEnergyReadings
+                  ? `${energySummary.dailyGrid.toFixed(2)} kWh`
+                  : 'No readings for this date'}
+              </div>
+              <p className="text-xs text-slate-500">
+                Building: {activeTower?.building_id || 'industrial3'}
+              </p>
+            </div>
 
-          <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
-            <span className="text-[11px] text-slate-500 font-mono uppercase">Peak Anomaly Outliers</span>
-            <div className="text-2xl font-bold font-display text-slate-900">2 Detected</div>
-            <p className="text-xs text-amber-700">Resolved via automated setpoint adjustment</p>
-          </div>
+            <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
+              <span className="text-[11px] text-slate-500 font-mono uppercase">
+                Historical Solar Yield ({selectedDate} UTC)
+              </span>
+              <div className="text-2xl font-bold font-display text-slate-900">
+                {energySummary?.hasSolarReadings
+                  ? `${energySummary.dailySolar.toFixed(2)} kWh`
+                  : 'No readings for this date'}
+              </div>
+              <p className="text-xs text-emerald-700">PV Roof + Facade</p>
+            </div>
 
-          <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
-            <span className="text-[11px] text-slate-500 font-mono uppercase">Estimated Cost Savings</span>
-            <div className="text-2xl font-bold font-display text-slate-900">₹14,850</div>
-            <p className="text-xs text-teal-600">Achieved via predictive AI scheduling</p>
+            <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
+              <span className="text-[11px] text-slate-500 font-mono uppercase">
+                Estimated Solar Offset ({selectedDate} UTC)
+              </span>
+              <div className="text-2xl font-bold font-display text-slate-900">
+                {energySummary?.hasSolarReadings
+                  ? `₹${energySummary.dailySavings.toFixed(2)}`
+                  : 'No readings for this date'}
+              </div>
+              <p className="text-xs text-teal-600">Historical archive calculation</p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
+              <span className="text-[11px] text-slate-500 font-mono uppercase">Mean Operational Index</span>
+              <div className="text-2xl font-bold font-display text-slate-900">94.2%</div>
+              <p className="text-xs text-emerald-700">+3.1% compared to prior period</p>
+            </div>
+
+            <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
+              <span className="text-[11px] text-slate-500 font-mono uppercase">Peak Anomaly Outliers</span>
+              <div className="text-2xl font-bold font-display text-slate-900">2 Detected</div>
+              <p className="text-xs text-amber-700">Resolved via automated setpoint adjustment</p>
+            </div>
+
+            <div className="glass-card p-4 rounded-xl border border-slate-200 space-y-2">
+              <span className="text-[11px] text-slate-500 font-mono uppercase">Estimated Cost Savings</span>
+              <div className="text-2xl font-bold font-display text-slate-900">₹14,850</div>
+              <p className="text-xs text-teal-600">Achieved via predictive AI scheduling</p>
+            </div>
+          </div>
+        )}
 
         {/* Simulated Report Table Preview */}
         <div className="overflow-x-auto pt-4">
