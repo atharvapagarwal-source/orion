@@ -12,6 +12,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { DEMO_PROFILES, DEMO_WINGS } from '../../lib/demoAuth';
 import { Badge } from '../../components/common/Badge';
 import { KPICard } from '../../components/common/KPICard';
 import type {
@@ -57,6 +58,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const loadAdminData = async () => {
     setLoading(true);
+    if (session.isLocalDemo) {
+      setWings(DEMO_WINGS);
+      setProfiles(DEMO_PROFILES);
+      setAllAssignments([]);
+      if (!assignUserId && DEMO_PROFILES.length > 0) setAssignUserId(DEMO_PROFILES[0].id);
+      setLoading(false);
+      return;
+    }
+
     const [wingsRes, profilesRes, assignRes] = await Promise.all([
       supabase.from('wings').select('id, tower_id, code, name').order('code'),
       supabase.from('profiles').select('id, email, full_name, role').order('email'),
@@ -85,6 +95,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setActionMsg(null);
     setActionErr(null);
 
+    if (session.isLocalDemo) {
+      setActionErr('DEMO MODE (Read-Only): Creating towers is disabled in public demo mode.');
+      return;
+    }
+
     const code = newTowerCode.trim().toUpperCase();
     const name = newTowerName.trim() || `ORION Tower ${code}`;
     if (!code) return;
@@ -112,6 +127,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     e.preventDefault();
     setActionMsg(null);
     setActionErr(null);
+    if (session.isLocalDemo) {
+      setActionErr('DEMO MODE (Read-Only): Assigning roles/towers is disabled in public demo mode.');
+      return;
+    }
     if (!assignUserId || !assignTowerId) return;
 
     const { error: roleErr } = await supabase

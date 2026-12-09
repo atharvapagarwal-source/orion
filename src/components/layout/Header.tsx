@@ -89,7 +89,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center space-x-3 lg:space-x-4">
         {session.isLocalDemo && (
           <div className="hidden sm:flex items-center px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">
-            Local Demo (Offline)
+            DEMO · Read-Only
           </div>
         )}
 

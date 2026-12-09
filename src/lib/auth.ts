@@ -1,5 +1,4 @@
 import { supabase } from './supabase';
-import { buildLocalDevDemoSession, isDemoLoginEnabled, matchDemoAccount } from './demoAuth';
 import type {
   DbRole,
   TowerRecord,
@@ -144,19 +143,6 @@ export async function signInWithPortal(
     });
 
     if (error || !data.user) {
-      // Local dev-only demo fallback if Supabase is unreachable or demo user isn't seeded yet
-      if (isDemoLoginEnabled()) {
-        const matchedRole = matchDemoAccount(email, password);
-        if (matchedRole) {
-          if (expectedRole && matchedRole !== expectedRole) {
-            return {
-              session: null,
-              error: `Access denied for the ${expectedRole.toUpperCase()} portal. This demo account is for "${matchedRole}". Please use the ${matchedRole} tab.`,
-            };
-          }
-          return { session: buildLocalDevDemoSession(matchedRole, email.trim()) };
-        }
-      }
       return { session: null, error: error?.message || 'Authentication failed.' };
     }
 
@@ -178,18 +164,6 @@ export async function signInWithPortal(
 
     return loaded;
   } catch (err) {
-    if (isDemoLoginEnabled()) {
-      const matchedRole = matchDemoAccount(email, password);
-      if (matchedRole) {
-        if (expectedRole && matchedRole !== expectedRole) {
-          return {
-            session: null,
-            error: `Access denied for the ${expectedRole.toUpperCase()} portal. This demo account is for "${matchedRole}". Please use the ${matchedRole} tab.`,
-          };
-        }
-        return { session: buildLocalDevDemoSession(matchedRole, email.trim()) };
-      }
-    }
     return {
       session: null,
       error: err instanceof Error ? err.message : 'Network error during sign in.',

@@ -10,6 +10,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { DEMO_INCIDENTS, DEMO_VISITORS } from '../../lib/demoAuth';
 import { Badge } from '../../components/common/Badge';
 import { KPICard } from '../../components/common/KPICard';
 import type { SecurityIncident, UserSession, VisitorLog } from '../../types';
@@ -31,6 +32,7 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
   const [incidents, setIncidents] = useState<SecurityIncident[]>([]);
   const [visitors, setVisitors] = useState<VisitorLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [demoNoticeMsg, setDemoNoticeMsg] = useState<string | null>(null);
 
   // New Incident Form
   const [incidentTitle, setIncidentTitle] = useState('');
@@ -44,6 +46,12 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
 
   const loadSecurityData = async () => {
     if (!activeTower) {
+      setLoading(false);
+      return;
+    }
+    if (session.isLocalDemo) {
+      setIncidents(DEMO_INCIDENTS.filter((i) => i.tower_id === activeTower.id));
+      setVisitors(DEMO_VISITORS.filter((v) => v.tower_id === activeTower.id));
       setLoading(false);
       return;
     }
@@ -74,6 +82,10 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
 
   const handleLogIncident = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (session.isLocalDemo) {
+      setDemoNoticeMsg('DEMO MODE (Read-Only): Logging incidents is disabled in public demo mode.');
+      return;
+    }
     if (!activeTower || !incidentTitle.trim()) return;
     const { error } = await supabase.from('security_incidents').insert({
       tower_id: activeTower.id,
@@ -91,6 +103,10 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
   };
 
   const handleResolveIncident = async (id: string) => {
+    if (session.isLocalDemo) {
+      setDemoNoticeMsg('DEMO MODE (Read-Only): Resolving incidents is disabled in public demo mode.');
+      return;
+    }
     const { error } = await supabase
       .from('security_incidents')
       .update({ status: 'Resolved' })
@@ -100,6 +116,10 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
 
   const handleCheckInVisitor = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (session.isLocalDemo) {
+      setDemoNoticeMsg('DEMO MODE (Read-Only): Visitor check-in is disabled in public demo mode.');
+      return;
+    }
     if (!activeTower || !visitorName.trim() || !hostUnit.trim()) return;
     const badgeCode = `VIS-${activeTower.code}-${Math.floor(100 + Math.random() * 900)}`;
     const { error } = await supabase.from('visitor_logs').insert({
@@ -120,6 +140,10 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
   };
 
   const handleCheckOutVisitor = async (id: string) => {
+    if (session.isLocalDemo) {
+      setDemoNoticeMsg('DEMO MODE (Read-Only): Visitor check-out is disabled in public demo mode.');
+      return;
+    }
     const { error } = await supabase
       .from('visitor_logs')
       .update({ status: 'Checked Out', exit_time: new Date().toISOString() })
@@ -180,6 +204,11 @@ export const SecurityDashboard: React.FC<SecurityDashboardProps> = ({
       </div>
 
       {/* KPIs */}
+      {demoNoticeMsg && (
+        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
+          {demoNoticeMsg}
+        </div>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KPICard
           title="Active Incidents"

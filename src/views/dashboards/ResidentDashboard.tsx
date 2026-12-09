@@ -9,6 +9,7 @@ import {
   Send,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { DEMO_NOTICES, DEMO_SERVICE_REQUESTS } from '../../lib/demoAuth';
 import { Badge } from '../../components/common/Badge';
 import { KPICard } from '../../components/common/KPICard';
 import type { ResidentNotice, ServiceRequest, UserSession } from '../../types';
@@ -41,6 +42,20 @@ export const ResidentDashboard: React.FC<ResidentDashboardProps> = ({
       setLoading(false);
       return;
     }
+    if (session.isLocalDemo) {
+      setNotices(
+        DEMO_NOTICES.filter(
+          (n) => n.tower_id === activeTower.id && (n.wing_id === null || n.wing_id === activeWing?.id)
+        )
+      );
+      setRequests(
+        DEMO_SERVICE_REQUESTS.filter(
+          (r) => r.resident_user_id === session.userId && r.tower_id === activeTower.id
+        )
+      );
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     const [noticeRes, reqRes] = await Promise.all([
       supabase
@@ -69,6 +84,10 @@ export const ResidentDashboard: React.FC<ResidentDashboardProps> = ({
   const handleSubmitRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitErr(null);
+    if (session.isLocalDemo) {
+      setSubmitErr('DEMO MODE (Read-Only): Submitting service requests is disabled in public demo mode.');
+      return;
+    }
     if (!activeTower || !description.trim()) return;
 
     const { error } = await supabase.from('service_requests').insert({

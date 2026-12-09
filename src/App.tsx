@@ -4,7 +4,6 @@ import type { NotificationItem, UserSession } from './types';
 import { mockNotifications } from './data/mockData';
 import { supabase } from './lib/supabase';
 import { getRouteForRole, loadTrustedUserSession } from './lib/auth';
-import { isDemoLoginEnabled } from './lib/demoAuth';
 import { Sidebar, ROLE_ALLOWED_VIEWS } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { OrionBot } from './components/common/OrionBot';
@@ -81,8 +80,8 @@ export function App() {
         // Ignore network errors during initial session check
       }
 
-      // Restore local dev-only demo session if enabled
-      if (active && isDemoLoginEnabled()) {
+      // Restore read-only demo session if active
+      if (active) {
         const raw = sessionStorage.getItem('orion_local_demo_session');
         if (raw) {
           try {
@@ -175,7 +174,7 @@ export function App() {
     return (
       <LoginView
         onLogin={(newSession) => {
-          if (newSession.isLocalDemo && isDemoLoginEnabled()) {
+          if (newSession.isLocalDemo) {
             sessionStorage.setItem('orion_local_demo_session', JSON.stringify(newSession));
           } else {
             sessionStorage.removeItem('orion_local_demo_session');

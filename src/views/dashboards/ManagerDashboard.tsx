@@ -9,6 +9,7 @@ import {
   Send,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { DEMO_NOTICES, DEMO_SERVICE_REQUESTS } from '../../lib/demoAuth';
 import { Badge } from '../../components/common/Badge';
 import { KPICard } from '../../components/common/KPICard';
 import type { ResidentNotice, ServiceRequest, UserSession } from '../../types';
@@ -31,6 +32,7 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
   const [notices, setNotices] = useState<ResidentNotice[]>([]);
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticeBody, setNoticeBody] = useState('');
+  const [demoNoticeMsg, setDemoNoticeMsg] = useState<string | null>(null);
   const [energyLatest, setEnergyLatest] = useState<{ grid: number | null; solar: number | null }>({
     grid: null,
     solar: null,
@@ -38,6 +40,16 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
 
   const loadManagerData = async () => {
     if (!activeTower) return;
+
+    if (session.isLocalDemo) {
+      setRequests(DEMO_SERVICE_REQUESTS.filter((r) => r.tower_id === activeTower.id));
+      setNotices(DEMO_NOTICES.filter((n) => n.tower_id === activeTower.id));
+      setEnergyLatest({
+        grid: activeTower.code === 'A1' ? 1245 : 980,
+        solar: activeTower.code === 'A1' ? 380 : 310,
+      });
+      return;
+    }
 
     const [reqRes, noticeRes, energyRes, solarRes] = await Promise.all([
       supabase
@@ -91,6 +103,10 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
 
   const handlePublishNotice = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (session.isLocalDemo) {
+      setDemoNoticeMsg('DEMO MODE (Read-Only): Publishing notices is disabled in public demo mode.');
+      return;
+    }
     if (!activeTower || !noticeTitle.trim() || !noticeBody.trim()) return;
 
     const { error } = await supabase.from('resident_notices').insert({
@@ -110,6 +126,10 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
   };
 
   const handleUpdateStatus = async (id: string, status: ServiceRequest['status']) => {
+    if (session.isLocalDemo) {
+      setDemoNoticeMsg('DEMO MODE (Read-Only): Updating request status is disabled in public demo mode.');
+      return;
+    }
     const { error } = await supabase.from('service_requests').update({ status }).eq('id', id);
     if (!error) await loadManagerData();
   };
@@ -162,6 +182,11 @@ export const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
       </div>
 
       {/* KPIs */}
+      {demoNoticeMsg && (
+        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
+          {demoNoticeMsg}
+        </div>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KPICard
           title="Recent Grid Usage"
