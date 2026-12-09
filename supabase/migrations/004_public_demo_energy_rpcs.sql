@@ -47,11 +47,11 @@ set search_path = public
 as $$
   with bounds as (
     select
-      ((target_date - interval '6 days')::timestamp at time zone 'UTC') as start_ts,
-      ((target_date + interval '1 day')::timestamp at time zone 'UTC') as end_ts
+      ((target_date - 6)::timestamp at time zone 'UTC') as start_ts,
+      ((target_date + 1)::timestamp at time zone 'UTC') as end_ts
   ),
   e as (
-    select er.timestamp_utc, er.grid_import_interval_kwh::double precision as grid_kwh
+    select er.timestamp_utc as ts, er.grid_import_interval_kwh::double precision as grid_kwh
     from public.energy_readings er, bounds b
     where er.building_id = 'industrial3'
       and er.timestamp_utc >= b.start_ts
@@ -59,7 +59,7 @@ as $$
   ),
   s as (
     select
-      sr.timestamp_utc,
+      sr.timestamp_utc as ts,
       sr.pv_roof_interval_kwh::double precision as roof_kwh,
       sr.pv_facade_interval_kwh::double precision as facade_kwh
     from public.solar_readings sr, bounds b
@@ -68,13 +68,13 @@ as $$
       and sr.timestamp_utc < b.end_ts
   )
   select
-    coalesce(e.timestamp_utc, s.timestamp_utc) as timestamp_utc,
+    coalesce(e.ts, s.ts) as timestamp_utc,
     e.grid_kwh as grid_import_interval_kwh,
     s.roof_kwh as pv_roof_interval_kwh,
     s.facade_kwh as pv_facade_interval_kwh
   from e
-  full outer join s on e.timestamp_utc = s.timestamp_utc
-  order by timestamp_utc asc;
+  full outer join s on e.ts = s.ts
+  order by coalesce(e.ts, s.ts) asc;
 $$;
 
 grant execute on function public.get_demo_energy_dates() to anon, authenticated;
