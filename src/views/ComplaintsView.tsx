@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   AlertCircle,
   MessageSquareWarning,
+  Send,
+  Lock,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { DEMO_SERVICE_REQUESTS } from '../lib/demoAuth';
@@ -29,6 +31,17 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [loading, setLoading] = useState<boolean>(!!session && !session.isLocalDemo);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const isResident = session?.dbRole === 'resident';
+  const residentAssignment = session?.assignments[0];
+  const residentTower = residentAssignment?.tower || activeTower;
+  const residentWing = residentAssignment?.wing || null;
+  const residentUnit = residentAssignment?.unit_number || session?.unitNumber || 'Assigned Unit';
+
+  const [newCategory, setNewCategory] = useState<ServiceRequest['category']>('Plumbing');
+  const [newPriority, setNewPriority] = useState<ServiceRequest['priority']>('Medium');
+  const [newDescription, setNewDescription] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const [aiInputText, setAiInputText] = useState('Water is leaking from the ceiling in Floor 3 corridor.');
   const [aiOutput, setAiOutput] = useState<{ category: string; priority: string; confidence: number } | null>({
@@ -141,6 +154,57 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
     await loadComplaints();
   };
 
+  const handleSubmitComplaint = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+
+    if (session?.isLocalDemo) {
+      setFeedback({
+        type: 'error',
+        text: 'DEMO MODE (Read-Only): Submitting complaints is disabled in public demo mode.',
+      });
+      return;
+    }
+
+    if (!session || !isResident || !residentTower || session.assignments.length === 0) {
+      setFeedback({
+        type: 'error',
+        text: 'No tower/wing assignment found for your Resident account.',
+      });
+      return;
+    }
+
+    if (!newDescription.trim()) return;
+
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.from('service_requests').insert({
+        tower_id: residentTower.id,
+        wing_id: residentWing?.id || null,
+        resident_user_id: session.userId,
+        unit_number: residentUnit,
+        category: newCategory,
+        priority: newPriority,
+        description: newDescription.trim(),
+        status: 'Registered',
+      });
+
+      if (error) {
+        setFeedback({ type: 'error', text: error.message });
+        return;
+      }
+
+      setNewDescription('');
+      setFeedback({
+        type: 'success',
+        text: `Complaint submitted for ${residentTower.name} (${residentUnit}) with status "Registered".`,
+      });
+      await loadComplaints();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   if (noTowerAssigned) {
     return (
       <div className="glass-panel rounded-2xl p-10 border border-slate-200 text-center space-y-3">
@@ -208,6 +272,95 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
             <AlertCircle className="w-4 h-4 shrink-0" />
           )}
           <span>{feedback.text}</span>
+        </div>
+      )}
+
+      {/* Resident Real Complaint Submission Form */}
+      {isResident && (
+        <div className="glass-panel p-6 rounded-2xl border border-teal-200 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div>
+              <h3 className="text-base font-bold font-display text-slate-900">
+                Submit a New Complaint
+              </h3>
+              <p className="text-xs text-slate-500">
+                Scope: <strong>{residentTower?.name}</strong>
+                {residentWing ? ` · ${residentWing.name}` : ''} · Unit{' '}
+                <strong>{residentUnit}</strong>
+              </p>
+            </div>
+            {session?.isLocalDemo && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">
+                <Lock className="w-3 h-3" />
+                <span>DEMO · Read-Only</span>
+              </span>
+            )}
+          </div>
+
+          <form onSubmit={handleSubmitComplaint} className="space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Category</label>
+                <select
+                  value={newCategory}
+                  disabled={!!session?.isLocalDemo || submitting}
+                  onChange={(e) => setNewCategory(e.target.value as ServiceRequest['category'])}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 disabled:opacity-60"
+                >
+                  <option value="Plumbing">Plumbing</option>
+                  <option value="Electrical">Electrical</option>
+                  <option value="Cleaning">Cleaning</option>
+                  <option value="Security">Security</option>
+                  <option value="Parking">Parking</option>
+                  <option value="Lift">Lift</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Priority</label>
+                <select
+                  value={newPriority}
+                  disabled={!!session?.isLocalDemo || submitting}
+                  onChange={(e) => setNewPriority(e.target.value as ServiceRequest['priority'])}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 disabled:opacity-60"
+                >
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                  <option value="Critical">Critical</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Complaint Description</label>
+              <textarea
+                rows={3}
+                required
+                disabled={!!session?.isLocalDemo || submitting}
+                value={newDescription}
+                onChange={(e) => setNewDescription(e.target.value)}
+                placeholder="Describe the issue in your unit, wing, or tower..."
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 placeholder-slate-400 disabled:opacity-60"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={!!session?.isLocalDemo || submitting}
+              className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>
+                {session?.isLocalDemo
+                  ? 'Submission Disabled in Demo Mode'
+                  : submitting
+                  ? 'Submitting Complaint...'
+                  : 'Submit Complaint'}
+              </span>
+            </button>
+          </form>
         </div>
       )}
 
