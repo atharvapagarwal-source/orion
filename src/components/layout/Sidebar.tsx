@@ -11,7 +11,6 @@ import {
   Trash2,
   Activity,
   BarChart3,
-  Bot,
   ChevronRight,
   ShieldCheck,
   User,
@@ -67,7 +66,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'waste', label: 'Waste Management', icon: Trash2 },
     { id: 'maintenance', label: 'Predictive Maintenance', icon: Activity },
     { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3 },
-    { id: 'ai-assistant', label: 'AI Assistant', icon: Bot },
   ];
 
   const handleNavClick = (id: string) => {
