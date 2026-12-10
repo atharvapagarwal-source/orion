@@ -152,16 +152,24 @@ export const CCTVView: React.FC<CCTVViewProps> = ({ session }) => {
       setVideoError(null);
       setSignedVideoUrl(null);
 
+      const cleanStoragePath = activeRecording.storage_path
+        .trim()
+        .replace(/^\/+/, '')
+        .replace(/^cctv-recordings\//, '');
+
       const { data, error: signErr } = await supabase.storage
         .from('cctv-recordings')
-        .createSignedUrl(activeRecording.storage_path, 3600);
+        .createSignedUrl(cleanStoragePath, 3600);
 
       if (cancelled) return;
 
       if (signErr || !data?.signedUrl) {
+        const rawMsg = signErr?.message || '';
+        const isNotFound = rawMsg.toLowerCase().includes('object not found');
         setVideoError(
-          signErr?.message ||
-            `Could not load video from Storage path "${activeRecording.storage_path}".`
+          isNotFound
+            ? `Storage returned "Object not found" for "${cleanStoragePath}". Verify the file exists in private bucket "cctv-recordings" and that migration 007_cctv_storage_rls_fix.sql has been applied so your role has SELECT access on storage.objects for Tower ${activeTower?.code || ''}.`
+            : rawMsg || `Could not create signed URL for "${cleanStoragePath}".`
         );
         setSignedVideoUrl(null);
       } else {
@@ -296,6 +304,11 @@ export const CCTVView: React.FC<CCTVViewProps> = ({ session }) => {
               controls
               playsInline
               preload="metadata"
+              onError={() =>
+                setVideoError(
+                  `Signed URL was generated, but the browser failed to play "${activeRecording.storage_path}". Check MP4 codec (H.264/AAC) or signed URL expiration.`
+                )
+              }
               className="w-full h-full object-contain bg-black"
             />
           ) : null}
