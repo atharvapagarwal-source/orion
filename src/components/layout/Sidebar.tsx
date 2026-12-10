@@ -25,6 +25,7 @@ interface SidebarProps {
   session: UserSession;
   isOpen: boolean;
   onClose: () => void;
+  onOpenAssistant?: () => void;
 }
 
 export const ROLE_ALLOWED_VIEWS: Record<UserRole, string[]> = {
@@ -51,6 +52,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   session,
   isOpen,
   onClose,
+  onOpenAssistant,
 }) => {
   const { role } = session;
   const navItems = [
@@ -69,6 +71,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   const handleNavClick = (id: string) => {
+    if (id === 'ai-assistant' && onOpenAssistant) {
+      onOpenAssistant();
+      onClose();
+      return;
+    }
     setActiveView(id);
     onClose();
   };

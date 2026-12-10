@@ -113,6 +113,10 @@ export const EnergyView: React.FC<EnergyViewProps> = ({
   const dailyCost = hasEnergy ? summary!.dailyCost : 0;
   const dailySavings = hasSolar ? summary!.dailySavings : 0;
   const peakSolar = hasSolar ? summary!.peakSolar : 0;
+  const solarShareDisplay =
+    hasSolar && dailyGrid + dailySolar > 0
+      ? `${((dailySolar / (dailySolar + dailyGrid)) * 100).toFixed(1)}%`
+      : 'No readings for this date';
   const hourlyData = summary?.hourlyReadings || [];
   const weeklyData = summary?.weeklyComparison || [];
 
@@ -240,15 +244,15 @@ export const EnergyView: React.FC<EnergyViewProps> = ({
         <div className="glass-panel p-4 rounded-2xl border border-teal-200 bg-teal-50">
           <div className="flex items-center justify-between text-teal-600 mb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider">
-              Solar Efficiency
+              Solar Contribution
             </span>
             <Sparkles className="w-4 h-4" />
           </div>
           <div className="text-2xl font-bold font-display text-slate-900">
-            Not Available
+            {loading ? '...' : solarShareDisplay}
           </div>
-          <span className="text-[11px] text-teal-600 font-semibold">
-            Requires capacity and irradiance data
+          <span className="text-[11px] text-teal-700 font-semibold">
+            Share of total electricity supplied by solar
           </span>
         </div>
       </div>
@@ -437,9 +441,7 @@ export const EnergyView: React.FC<EnergyViewProps> = ({
               <div className="glass-card p-3 rounded-xl border border-slate-200 flex justify-between items-center">
                 <span className="text-slate-500">Solar Offset Share</span>
                 <span className="font-bold font-mono text-slate-900 text-sm">
-                  {hasSolar && dailyGrid + dailySolar > 0
-                    ? `${((dailySolar / (dailyGrid + dailySolar)) * 100).toFixed(1)}%`
-                    : 'No readings for this date'}
+                  {loading ? '...' : solarShareDisplay}
                 </span>
               </div>
             </div>

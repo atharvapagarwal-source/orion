@@ -10,10 +10,21 @@ interface Message {
 
 interface OrionBotProps {
   userName?: string;
+  isOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export const OrionBot: React.FC<OrionBotProps> = ({ userName = 'User' }) => {
-  const [isOpen, setIsOpen] = useState(false);
+export const OrionBot: React.FC<OrionBotProps> = ({
+  userName = 'User',
+  isOpen: controlledOpen,
+  onOpenChange,
+}) => {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setIsOpen = (next: boolean) => {
+    if (onOpenChange) onOpenChange(next);
+    if (controlledOpen === undefined) setInternalOpen(next);
+  };
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
     {

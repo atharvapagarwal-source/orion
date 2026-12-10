@@ -41,6 +41,7 @@ export function App() {
   sessionRef.current = session;
   const [activeView, setActiveView] = useState<string>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState<boolean>(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [toastNotification, setToastNotification] = useState<NotificationItem | null>(null);
   const [focusedRequestId, setFocusedRequestId] = useState<string | null>(null);
@@ -434,15 +435,6 @@ export function App() {
             onDateChange={setSelectedDataDate}
           />
         );
-      case 'ai-assistant':
-        return (
-          <div className="glass-panel p-8 rounded-2xl border border-slate-200 text-center space-y-4">
-            <h2 className="text-xl font-bold font-display text-slate-900">ORION AI Assistant Portal</h2>
-            <p className="text-xs text-slate-600 max-w-lg mx-auto">
-              Click the floating <strong className="text-teal-600">"ORION AI"</strong> button in the bottom-right corner to open the interactive copilot window.
-            </p>
-          </div>
-        );
       case 'settings':
         return <SettingsView />;
       case 'about':
@@ -461,6 +453,7 @@ export function App() {
         session={session}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
+        onOpenAssistant={() => setIsAssistantOpen(true)}
       />
 
       {/* Main Content Area */}
@@ -519,7 +512,11 @@ export function App() {
       )}
 
       {/* Floating ORION AI Assistant Widget */}
-      <OrionBot userName={session.name} />
+      <OrionBot
+        userName={session.name}
+        isOpen={isAssistantOpen}
+        onOpenChange={setIsAssistantOpen}
+      />
     </div>
   );
 }
