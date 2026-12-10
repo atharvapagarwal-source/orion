@@ -12,8 +12,6 @@ import {
   Activity,
   BarChart3,
   Bot,
-  Settings,
-  Info,
   ChevronRight,
   ShieldCheck,
   User,
@@ -68,8 +66,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'maintenance', label: 'Predictive Maintenance', icon: Activity },
     { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3 },
     { id: 'ai-assistant', label: 'AI Assistant', icon: Bot },
-    { id: 'settings', label: 'Settings', icon: Settings },
-    { id: 'about', label: 'About Project', icon: Info },
   ];
 
   const handleNavClick = (id: string) => {
@@ -119,7 +115,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Navigation items */}
         <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
           {navItems
-            .filter((item) => ROLE_ALLOWED_VIEWS[role].includes(item.id))
+            .filter(
+              (item) =>
+                ROLE_ALLOWED_VIEWS[role].includes(item.id) &&
+                !(role === 'Security' && item.id === 'digital-twin')
+            )
             .map((item) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
